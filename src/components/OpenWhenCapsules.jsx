@@ -126,7 +126,7 @@ export default function OpenWhenCapsules() {
                 exit={{ scale: 0.85, y: 30, opacity: 0 }}
                 transition={{ type: "spring", damping: 25, stiffness: 300 }}
                 onClick={(e) => e.stopPropagation()}
-                className="bg-[#2a0e22] dark:bg-stone-950 max-w-lg w-full p-6 sm:p-8 rounded-3xl border border-rose-400/40 dark:border-amber-300/40 relative max-h-[90vh] overflow-y-auto text-left shadow-2xl text-white"
+                className="bg-[#2a0e22] dark:bg-stone-950 max-w-lg w-full p-6 sm:p-8 rounded-3xl border border-rose-400/40 dark:border-amber-300/40 relative max-h-[90vh] overflow-y-auto text-left shadow-2xl text-white" data-lenis-prevent
               >
                 {/* Accessible Close Button */}
                 <button

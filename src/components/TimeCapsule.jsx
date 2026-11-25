@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import DATA from '../data.js';
+import { GlowingEffect } from '@/components/ui/glowing-effect';
 
 const TREAT_OPTIONS = [
   'Dark & Milk Chocolates 🍫',
@@ -548,14 +549,21 @@ export default function TimeCapsule() {
                 exit={{ opacity: 0, scale: 0.94, y: -12 }}
                 transition={{ duration: 0.3, ease: 'easeOut' }}
                 onClick={drawNextCard}
-                className="w-full min-h-[220px] p-6 sm:p-8 rounded-3xl cursor-pointer select-none text-center flex flex-col items-center justify-between transition-all bg-white/85 dark:bg-slate-900/80 backdrop-blur-md text-stone-900 dark:text-rose-50 border border-rose-200/80 dark:border-indigo-400/30 shadow-xl hover:shadow-2xl hover:scale-[1.01] active:scale-[0.99] relative overflow-hidden group"
-              >
+                className="w-full min-h-[220px] p-6 sm:p-8 rounded-3xl cursor-pointer select-none text-center flex flex-col items-center justify-between transition-all bg-white/20 hover:bg-white/25 dark:bg-slate-900/80 backdrop-blur-xl text-white dark:text-rose-50 border border-white/30 dark:border-indigo-400/30 shadow-xl hover:shadow-2xl hover:scale-[1.01] active:scale-[0.99] relative overflow-hidden group card-highlight-glow">
+                <GlowingEffect
+                  spread={45}
+                  glow={true}
+                  disabled={false}
+                  proximity={75}
+                  inactiveZone={0.01}
+                  borderWidth={2}
+                />
                 {/* Top Badge & Counter */}
                 <div className="w-full flex items-center justify-between mb-3">
-                  <span className="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-rose-500/15 text-rose-700 dark:bg-rose-500/25 dark:text-rose-300 border border-rose-300/40">
+                  <span className="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-white/20 text-white dark:bg-rose-500/25 dark:text-rose-300 border border-white/30 dark:border-rose-300/40">
                     {currentCard.category || 'Love Reason'}
                   </span>
-                  <span className="text-xs font-mono font-semibold text-stone-700 dark:text-rose-200/80">
+                  <span className="text-xs font-mono font-semibold text-white/90 dark:text-rose-200/80">
                     #{deckIndex + 1}
                   </span>
                 </div>
@@ -566,17 +574,17 @@ export default function TimeCapsule() {
                     {currentCard.emoji || '💖'}
                   </span>
                   {currentCard.title && (
-                    <h4 className="font-display text-lg sm:text-xl font-bold text-stone-900 dark:text-white mb-2">
+                    <h4 className="font-display text-lg sm:text-xl font-bold text-white dark:text-white mb-2">
                       {currentCard.title}
                     </h4>
                   )}
-                  <p className="font-hand text-xl sm:text-2xl text-stone-900 dark:text-rose-50 leading-relaxed max-w-md mx-auto">
+                  <p className="font-hand text-xl sm:text-2xl text-white dark:text-rose-50 leading-relaxed max-w-md mx-auto">
                     "{currentCard.message}"
                   </p>
                 </div>
 
                 {/* Bottom hint */}
-                <span className="text-[11px] font-hand text-stone-600 dark:text-rose-300/70 mt-3 select-none">
+                <span className="text-[11px] font-hand text-white/80 dark:text-rose-300/70 mt-3 select-none">
                   Tap card or use buttons below for next reason ✨
                 </span>
               </motion.div>
@@ -688,8 +696,15 @@ export default function TimeCapsule() {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9, y: -15 }}
                 transition={{ type: 'spring', damping: 22, stiffness: 280 }}
-                className="p-6 sm:p-8 rounded-3xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-2 border-rose-300/80 dark:border-indigo-400/40 shadow-2xl text-center relative overflow-hidden"
-              >
+                className="p-6 sm:p-8 rounded-3xl bg-white/20 dark:bg-slate-900/90 backdrop-blur-xl border-2 border-white/35 dark:border-indigo-400/40 shadow-2xl text-center relative overflow-hidden text-white card-highlight-glow">
+                <GlowingEffect
+                  spread={50}
+                  glow={true}
+                  disabled={false}
+                  proximity={85}
+                  inactiveZone={0.01}
+                  borderWidth={2}
+                />
                 {/* Badge */}
                 <div className="inline-block mb-3">
                   <span className="px-3.5 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-rose-500/15 text-rose-700 dark:bg-rose-500/25 dark:text-rose-300 border border-rose-300/40">
@@ -710,11 +725,11 @@ export default function TimeCapsule() {
                 </div>
 
                 {/* Heartfelt Affirmation Underneath */}
-                <h4 className="font-display text-xl sm:text-2xl font-bold text-stone-900 dark:text-white mb-2">
+                <h4 className="font-display text-xl sm:text-2xl font-bold text-white dark:text-white mb-2">
                   Always In My Arms &amp; Heart, Saizzu 💖
                 </h4>
 
-                <p className="font-hand text-xl sm:text-2xl text-stone-800 dark:text-rose-100 leading-relaxed mb-5 max-w-lg mx-auto">
+                <p className="font-hand text-xl sm:text-2xl text-white/95 dark:text-rose-100 leading-relaxed mb-5 max-w-lg mx-auto">
                   "Whenever the distance feels far or life gets tiring, hold this hug tight. My heart is always right beside you, whispering that you are safe, cherished, and loved beyond measure."
                 </p>
 

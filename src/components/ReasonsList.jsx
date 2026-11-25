@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import DATA from '../data.js';
+import { GlowingEffect } from '@/components/ui/glowing-effect';
 
 export default function ReasonsList() {
   const [activeCard, setActiveCard] = useState(null);

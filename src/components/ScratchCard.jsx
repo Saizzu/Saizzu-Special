@@ -205,7 +205,15 @@ export default function ScratchCard() {
         </p>
 
         {/* Scratch card container */}
-        <div className="border-2 border-dashed border-white/40 dark:border-indigo-400/40 glass-card dark:bg-slate-900/80 shadow-2xl max-w-md mx-auto rounded-3xl p-2">
+        <div className="border-2 border-dashed border-white/40 dark:border-indigo-400/40 glass-card dark:bg-slate-900/80 shadow-2xl max-w-md mx-auto rounded-3xl p-2 relative overflow-hidden">
+          <GlowingEffect
+            spread={45}
+            glow={true}
+            disabled={false}
+            proximity={75}
+            inactiveZone={0.01}
+            borderWidth={2}
+          />
           <div
             ref={containerRef}
             className="relative w-full overflow-hidden rounded-2xl h-[420px] sm:h-[500px]"

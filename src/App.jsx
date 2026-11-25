@@ -1,4 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
+import { motion, useScroll, useSpring } from 'framer-motion';
+
 import BackgroundEffects from './components/BackgroundEffects';
 import HeroSection from './components/HeroSection';
 import ScratchCard from './components/ScratchCard';
@@ -17,6 +21,7 @@ import PhotoCarousel from './components/PhotoCarousel';
 import MoonPhase from './components/MoonPhase';
 import TimeCapsule from './components/TimeCapsule';
 import ClosingNote from './components/ClosingNote';
+import GlowingEffectDemo from './components/glowing-effect-demo';
 import PasswordGate from './components/PasswordGate';
 import DATA from './data';
 
@@ -27,6 +32,57 @@ export default function App() {
 
   const [darkMode, setDarkMode] = useState(() => {
     return localStorage.getItem('saizzu_dark_mode') === 'true';
+  });
+
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const lenisRef = useRef(null);
+
+  // ── Super Smooth Scrolling with Lenis ─────────────────────────
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.25,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: 'vertical',
+      gestureOrientation: 'vertical',
+      smoothWheel: true,
+      wheelMultiplier: 1.0,
+      touchMultiplier: 1.5,
+    });
+    lenisRef.current = lenis;
+
+    let rafId;
+    function raf(time) {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    }
+    rafId = requestAnimationFrame(raf);
+
+    const onScroll = ({ scroll }) => {
+      setShowScrollTop(scroll > 400);
+    };
+    lenis.on('scroll', onScroll);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  const scrollToTop = () => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { duration: 1.3 });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  // ── Smooth Scroll-Driven Progress Bar ───────────────────────────
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001,
   });
 
   useEffect(() => {
@@ -60,6 +116,12 @@ export default function App() {
         darkMode ? 'dark text-rose-100' : 'text-white'
       }`}
     >
+      {/* Luminous Romantic Scroll Progress Bar */}
+      <motion.div
+        style={{ scaleX, transformOrigin: '0%' }}
+        className="fixed top-0 left-0 right-0 h-[3.5px] bg-gradient-to-r from-rose-500 via-amber-300 to-purple-500 z-50 pointer-events-none shadow-sm shadow-rose-500/40"
+      />
+
       {/* Background layer for Starry Midnight */}
       <div
         className={`fixed inset-0 pointer-events-none transition-opacity duration-700 ease-in-out bg-gradient-to-b from-[#060918] via-[#0c1433] to-[#111936] ${
@@ -171,8 +233,48 @@ export default function App() {
       {/* 16. Our Secret Time Capsule (Directly after MoonPhase, before ClosingNote) */}
       <TimeCapsule />
 
-      {/* 17. Closing Note & Signature */}
+      
+      {/* 17. Glowing Effect Interactive Showcase (Aceternity UI) */}
+      <section className="section-light py-12 sm:py-20 px-3 sm:px-6 relative overflow-hidden">
+        <div className="max-w-6xl mx-auto relative z-10">
+          <div className="text-center mb-8 sm:mb-12">
+            <div className="inline-block mb-2 sm:mb-3">
+              <span className="pill-badge pill-badge-rose text-xs">
+                <span>✨</span> Aceternity UI Glow
+              </span>
+            </div>
+            <h2 className="font-display text-2xl sm:text-4xl md:text-5xl font-bold text-white dark:text-rose-100 mb-2 sm:mb-3 drop-shadow-sm">
+              Glowing Effect Grid
+            </h2>
+            <p className="font-hand text-lg sm:text-xl text-white/90 dark:text-rose-200/90 max-w-xl mx-auto">
+              Hover or move your cursor to illuminate the magnetic boundary
+            </p>
+          </div>
+          <div className="p-4 sm:p-8 rounded-3xl bg-white/90 dark:bg-neutral-950/90 backdrop-blur-xl border border-white/40 dark:border-neutral-800 shadow-2xl">
+            <GlowingEffectDemo />
+          </div>
+        </div>
+      </section>
+
+      {/* 18. Closing Note & Signature */}
       <ClosingNote />
+
+      {/* Floating Back to Top Button */}
+      {showScrollTop && (
+        <motion.button
+          initial={{ opacity: 0, scale: 0.8, y: 15 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.8, y: 15 }}
+          onClick={scrollToTop}
+          title="Back to Top"
+          className="fixed bottom-6 right-6 z-40 p-3 sm:p-3.5 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white shadow-xl shadow-rose-950/30 border border-white/30 backdrop-blur-md active:scale-95 transition-all flex items-center justify-center group"
+          aria-label="Scroll back to top"
+        >
+          <span className="text-sm sm:text-base group-hover:-translate-y-0.5 transition-transform">
+            ▲
+          </span>
+        </motion.button>
+      )}
       </div>
     </div>
   );
