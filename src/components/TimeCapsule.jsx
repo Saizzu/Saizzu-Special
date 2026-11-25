@@ -1,22 +1,21 @@
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import confetti from "canvas-confetti";
-import DATA from "../data.js";
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import confetti from 'canvas-confetti';
+import DATA from '../data.js';
 
 const TREAT_OPTIONS = [
-  "Dark & Milk Chocolates 🍫",
-  "Ice Cream Tub / Cone 🍦",
-  "Warm Brown Gulab Jamun 🍮",
-  "Soanpapdi 📦",
-  "Chicken Biryani 🍗",
-  "Panipuri & Chaat 🥟",
-  "Extra Long Hugs & Cuddles 🤗",
+  'Dark & Milk Chocolates 🍫',
+  'Ice Cream Tub / Cone 🍦',
+  'Warm Brown Gulab Jamun 🍮',
+  'Soanpapdi 📦',
+  'Chicken Biryani 🍗',
+  'Panipuri & Chaat 🥟',
+  'Extra Long Hugs & Cuddles 🤗',
 ];
 
 function getWeekOfYear(d) {
   const start = new Date(d.getFullYear(), 0, 1);
-  const diff =
-    d - start + (start.getTimezoneOffset() - d.getTimezoneOffset()) * 60000;
+  const diff = d - start + (start.getTimezoneOffset() - d.getTimezoneOffset()) * 60000;
   const oneDay = 1000 * 60 * 60 * 24;
   return Math.floor(Math.floor(diff / oneDay) / 7);
 }
@@ -31,7 +30,7 @@ function getNextUnlockCandidate(now) {
   nextSunday.setHours(0, 0, 0, 0);
   candidates.push({
     targetDate: nextSunday,
-    label: "Sunday Surprise ✨",
+    label: 'Sunday Surprise ✨',
   });
 
   // 2. Next 15th of the month at 00:00:00
@@ -45,7 +44,7 @@ function getNextUnlockCandidate(now) {
   next15th.setHours(0, 0, 0, 0);
   candidates.push({
     targetDate: next15th,
-    label: "Monthly 15th Pamper Capsule 🧸",
+    label: 'Monthly 15th Pamper Capsule 🧸',
   });
 
   // 3. Next September 17 at 00:00:00 (month index 8)
@@ -55,7 +54,7 @@ function getNextUnlockCandidate(now) {
   }
   candidates.push({
     targetDate: nextSept17,
-    label: "17th September Milestone ✨",
+    label: '17th September Milestone ✨',
   });
 
   // 4. Next November 15 at 00:00:00 (month index 10)
@@ -65,30 +64,127 @@ function getNextUnlockCandidate(now) {
   }
   candidates.push({
     targetDate: nextNov15,
-    label: "15th November Special 💖",
+    label: '15th November Special 💖',
   });
 
   candidates.sort((a, b) => a.targetDate - b.targetDate);
   return candidates[0];
 }
 
+// ── Shuffle utility (Fisher-Yates) ─────────────────────────────
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
 export default function TimeCapsule() {
   const [now, setNow] = useState(new Date());
   const [overrideKey, setOverrideKey] = useState(false);
-  const [previewMode, setPreviewMode] = useState("pamper"); // 'milestone' | 'pamper' | 'sunday'
+  const [previewMode, setPreviewMode] = useState('pamper'); // 'milestone' | 'pamper' | 'sunday'
 
   // Interactive treat selection state
-  const [selectedTreats, setSelectedTreats] = useState([
-    "Warm Brown Gulab Jamun 🍮",
-  ]);
-  const [customTreat, setCustomTreat] = useState("");
+  const [selectedTreats, setSelectedTreats] = useState(['Warm Brown Gulab Jamun 🍮']);
+  const [customTreat, setCustomTreat] = useState('');
+
+  // ── Smart Card Deck (non-repeating with robust fallback) ──────
+  const rawDeck = (DATA.timeCapsuleConfig?.cardDeck && DATA.timeCapsuleConfig.cardDeck.length > 0)
+    ? DATA.timeCapsuleConfig.cardDeck
+    : (DATA.reasons || []).map((r) => ({
+        emoji: r.icon || '💖',
+        category: 'Reason I Love You',
+        message: r.text,
+        title: r.title,
+      }));
+
+  const [deck, setDeck] = useState(() => shuffle(rawDeck));
+  const [deckIndex, setDeckIndex] = useState(0);
+  const currentCard = deck[deckIndex] || rawDeck[0];
+
+  const drawNextCard = () => {
+    setDeckIndex((prev) => {
+      if (prev + 1 >= deck.length) {
+        setDeck(shuffle(rawDeck));
+        return 0;
+      }
+      return prev + 1;
+    });
+  };
+
+  const shuffleDeck = () => {
+    setDeck(shuffle(rawDeck));
+    setDeckIndex(0);
+  };
+
+  // ── Virtual Hug (3-second hold button with image reveal) ──────
+  const [hugProgress, setHugProgress] = useState(0);
+  const [hugComplete, setHugComplete] = useState(false);
+  const hugAnimFrameRef = useRef(null);
+  const hugStartTimeRef = useRef(null);
+  const HUG_DURATION = 3000; // 3 seconds
+
+  const startHug = useCallback(() => {
+    if (hugComplete) return;
+    hugStartTimeRef.current = Date.now();
+
+    const updateProgress = () => {
+      if (!hugStartTimeRef.current) return;
+      const elapsed = Date.now() - hugStartTimeRef.current;
+      const pct = Math.min(100, (elapsed / HUG_DURATION) * 100);
+      setHugProgress(pct);
+
+      if (pct >= 100) {
+        hugStartTimeRef.current = null;
+        setHugComplete(true);
+        confetti({
+          particleCount: 90,
+          spread: 95,
+          origin: { y: 0.6 },
+          colors: ['#E11D48', '#FDA4AF', '#FDE68A', '#FB7185', '#A78BFA'],
+        });
+      } else {
+        hugAnimFrameRef.current = requestAnimationFrame(updateProgress);
+      }
+    };
+
+    hugAnimFrameRef.current = requestAnimationFrame(updateProgress);
+  }, [hugComplete]);
+
+  const cancelHug = useCallback(() => {
+    if (hugAnimFrameRef.current) {
+      cancelAnimationFrame(hugAnimFrameRef.current);
+      hugAnimFrameRef.current = null;
+    }
+    hugStartTimeRef.current = null;
+    if (!hugComplete) {
+      setHugProgress(0);
+    }
+  }, [hugComplete]);
+
+  useEffect(() => {
+    return () => {
+      if (hugAnimFrameRef.current) cancelAnimationFrame(hugAnimFrameRef.current);
+    };
+  }, []);
+
+  // ── Couple Dare / Question Prompts ───────────────────────────
+  const dares = DATA.timeCapsuleConfig?.coupleDares || [];
+  const [dareIndex, setDareIndex] = useState(() => Math.floor(Math.random() * Math.max(1, dares.length)));
+  const [dareRevealed, setDareRevealed] = useState(false);
+  const currentDare = dares[dareIndex] || null;
+
+  const nextDare = () => {
+    setDareRevealed(false);
+    setTimeout(() => {
+      setDareIndex((prev) => (prev + 1) % dares.length);
+    }, 200);
+  };
 
   const config = DATA.timeCapsuleConfig || {};
-  const {
-    specialDates = [],
-    monthlyPamperMessages = [],
-    sundayMessages = [],
-  } = config;
+  const { specialDates = [], monthlyPamperMessages = [], sundayMessages = [] } = config;
 
   // Live clock for ticking countdown
   useEffect(() => {
@@ -105,11 +201,7 @@ export default function TimeCapsule() {
   const isNov15 = month === 10 && date === 15;
   const isMilestone = isSept17 || isNov15;
   const matchedMilestone = specialDates.find((d) =>
-    isSept17
-      ? d.month === 9 && d.day === 17
-      : isNov15
-        ? d.month === 11 && d.day === 15
-        : false,
+    isSept17 ? d.month === 9 && d.day === 17 : isNov15 ? d.month === 11 && d.day === 15 : false
   );
 
   // Priority 2 — Monthly 15th Comfort & Pamper Day (if not Nov 15 milestone)
@@ -117,14 +209,11 @@ export default function TimeCapsule() {
   const pamperMsgIndex = monthlyPamperMessages.length
     ? (month + 1) % monthlyPamperMessages.length
     : 0;
-  const matchedPamper =
-    monthlyPamperMessages[pamperMsgIndex] || monthlyPamperMessages[0];
+  const matchedPamper = monthlyPamperMessages[pamperMsgIndex] || monthlyPamperMessages[0];
 
   // Priority 3 — Every Sunday
   const isSunday = day === 0;
-  const weekIdx = sundayMessages.length
-    ? getWeekOfYear(now) % sundayMessages.length
-    : 0;
+  const weekIdx = sundayMessages.length ? getWeekOfYear(now) % sundayMessages.length : 0;
   const matchedSunday = sundayMessages[weekIdx] || sundayMessages[0];
 
   // Determine active unlock state
@@ -141,7 +230,7 @@ export default function TimeCapsule() {
 
   const toggleTreat = (item) => {
     setSelectedTreats((prev) =>
-      prev.includes(item) ? prev.filter((t) => t !== item) : [...prev, item],
+      prev.includes(item) ? prev.filter((t) => t !== item) : [...prev, item]
     );
   };
 
@@ -150,22 +239,19 @@ export default function TimeCapsule() {
       particleCount: 65,
       spread: 75,
       origin: { y: 0.6 },
-      colors: ["#FB7185", "#E11D48", "#FCD34D", "#10B981"],
+      colors: ['#FB7185', '#E11D48', '#FCD34D', '#10B981'],
     });
 
-    const activeCapsuleName =
-      isMilestone || (overrideKey && previewMode === "milestone")
-        ? matchedMilestone
-          ? matchedMilestone.title
-          : "Milestone Special Date Capsule 💖"
-        : isMonthly15th || (overrideKey && previewMode === "pamper")
-          ? "Monthly 15th Pamper & Comfort Capsule 🧸"
-          : "Sunday Surprise Time Capsule ✨";
+    const activeCapsuleName = isMilestone || (overrideKey && previewMode === 'milestone')
+      ? (matchedMilestone ? matchedMilestone.title : 'Milestone Special Date Capsule 💖')
+      : isMonthly15th || (overrideKey && previewMode === 'pamper')
+      ? 'Monthly 15th Pamper & Comfort Capsule 🧸'
+      : 'Sunday Surprise Time Capsule ✨';
 
     let msg = `Hey Mudassir! ❤️ I opened our *${activeCapsuleName}* on our special page:\n\n`;
 
     if (selectedTreats.length > 0) {
-      msg += `✨ *Cravings & Pamper Treats Picked:*\n${selectedTreats.map((t) => `• ${t}`).join("\n")}\n\n`;
+      msg += `✨ *Cravings & Pamper Treats Picked:*\n${selectedTreats.map((t) => `• ${t}`).join('\n')}\n\n`;
     }
 
     if (customTreat.trim()) {
@@ -176,8 +262,8 @@ export default function TimeCapsule() {
 
     window.open(
       `https://wa.me/${DATA.whatsappNumber}?text=${encodeURIComponent(msg)}`,
-      "_blank",
-      "noopener,noreferrer",
+      '_blank',
+      'noopener,noreferrer'
     );
   };
 
@@ -204,7 +290,7 @@ export default function TimeCapsule() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.1 }}
-          className="font-display text-2xl sm:text-4xl md:text-5xl font-bold text-rose-950 dark:text-gradient-gold mb-2 sm:mb-3"
+          className="font-display text-2xl sm:text-4xl md:text-5xl font-bold text-white dark:text-gradient-gold mb-2 sm:mb-3 drop-shadow-sm"
         >
           Our Secret Time Capsule
         </motion.h2>
@@ -214,10 +300,9 @@ export default function TimeCapsule() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.2 }}
-          className="font-hand text-lg sm:text-xl text-stone-800 dark:text-warm-200 mb-6 sm:mb-8 max-w-lg"
+          className="font-hand text-lg sm:text-xl text-white/90 dark:text-warm-200 mb-6 sm:mb-8 max-w-lg"
         >
-          Locked capsules that open only when the calendar reaches our sacred
-          days
+          Locked capsules that open only when the calendar reaches our sacred days
         </motion.p>
 
         {/* Discreet Master Key Bypass / Preview Controls */}
@@ -227,35 +312,31 @@ export default function TimeCapsule() {
             onClick={() => setOverrideKey(!overrideKey)}
             className={`text-xs px-3.5 py-1.5 rounded-full border transition-all flex items-center gap-1.5 ${
               overrideKey
-                ? "bg-amber-400 text-stone-950 border-amber-300 font-semibold shadow-md shadow-amber-400/20"
-                : "bg-stone-900/80 text-red-400 dark:text-warm-300/70 border-white/10 hover:border-amber-400/30"
+                ? 'bg-amber-400 text-stone-950 border-amber-300 font-semibold shadow-md shadow-amber-400/20'
+                : 'bg-stone-900/80 text-white/70 dark:text-warm-300/70 border-white/10 hover:border-amber-400/30'
             }`}
           >
             <span>🗝️</span>
-            <span>
-              {overrideKey
-                ? "Preview Mode Active (Unlocked)"
-                : "Preview Unlocked Mode (Mudassir's Key)"}
-            </span>
+            <span>{overrideKey ? "Preview Mode Active (Unlocked)" : "Preview Unlocked Mode (Mudassir's Key)"}</span>
           </button>
 
           {overrideKey && (
             <div className="inline-flex rounded-full bg-stone-900 p-0.5 border border-white/10 text-[11px]">
               <button
-                onClick={() => setPreviewMode("pamper")}
-                className={`px-2.5 py-1 rounded-full ${previewMode === "pamper" ? "bg-rose-600 text-white font-bold" : "text-stone-700 dark:text-warm-300"}`}
+                onClick={() => setPreviewMode('pamper')}
+                className={`px-2.5 py-1 rounded-full ${previewMode === 'pamper' ? 'bg-rose-600 text-white font-bold' : 'text-white/70 dark:text-warm-300'}`}
               >
                 15th Pamper
               </button>
               <button
-                onClick={() => setPreviewMode("sunday")}
-                className={`px-2.5 py-1 rounded-full ${previewMode === "sunday" ? "bg-rose-600 text-white font-bold" : "text-stone-700 dark:text-warm-300"}`}
+                onClick={() => setPreviewMode('sunday')}
+                className={`px-2.5 py-1 rounded-full ${previewMode === 'sunday' ? 'bg-rose-600 text-white font-bold' : 'text-white/70 dark:text-warm-300'}`}
               >
                 Sunday
               </button>
               <button
-                onClick={() => setPreviewMode("milestone")}
-                className={`px-2.5 py-1 rounded-full ${previewMode === "milestone" ? "bg-rose-600 text-white font-bold" : "text-stone-700 dark:text-warm-300"}`}
+                onClick={() => setPreviewMode('milestone')}
+                className={`px-2.5 py-1 rounded-full ${previewMode === 'milestone' ? 'bg-rose-600 text-white font-bold' : 'text-white/70 dark:text-warm-300'}`}
               >
                 Milestone
               </button>
@@ -263,8 +344,8 @@ export default function TimeCapsule() {
           )}
         </div>
 
-        {/* ── Dynamic State Rendering ── */}
-        <div className="w-full max-w-xl">
+        {/* ── 1. Capsule Message Vault (Unlocked vs Locked) ── */}
+        <div className="w-full max-w-xl mb-10">
           {isUnlocked ? (
             /* ═══ UNLOCKED STATE (Priority 1, 2, or 3) ═══ */
             <motion.div
@@ -276,46 +357,38 @@ export default function TimeCapsule() {
               {/* Top Shimmer Badge */}
               <div className="flex items-center justify-between mb-4">
                 <span className="inline-block px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30 font-bold">
-                  {isMilestone || (overrideKey && previewMode === "milestone")
-                    ? "PRIORITY 1 • MILESTONE UNLOCKED"
-                    : isMonthly15th || (overrideKey && previewMode === "pamper")
-                      ? "PRIORITY 2 • 15TH PAMPER DAY"
-                      : "PRIORITY 3 • SUNDAY VAULT"}
+                  {isMilestone || (overrideKey && previewMode === 'milestone')
+                    ? 'PRIORITY 1 • MILESTONE UNLOCKED'
+                    : isMonthly15th || (overrideKey && previewMode === 'pamper')
+                    ? 'PRIORITY 2 • 15TH PAMPER DAY'
+                    : 'PRIORITY 3 • SUNDAY VAULT'}
                 </span>
                 <span className="text-2xl animate-bounce">
-                  {isMilestone || (overrideKey && previewMode === "milestone")
-                    ? "💖"
-                    : isMonthly15th || (overrideKey && previewMode === "pamper")
-                      ? "🧸"
-                      : "✨"}
+                  {isMilestone || (overrideKey && previewMode === 'milestone')
+                    ? '💖'
+                    : isMonthly15th || (overrideKey && previewMode === 'pamper')
+                    ? '🧸'
+                    : '✨'}
                 </span>
               </div>
 
               {/* Priority 1 Message */}
-              {(isMilestone ||
-                (overrideKey && previewMode === "milestone")) && (
+              {(isMilestone || (overrideKey && previewMode === 'milestone')) && (
                 <div>
                   <h3 className="font-display text-xl sm:text-2xl font-bold text-white dark:text-gradient-gold mb-3">
-                    {matchedMilestone
-                      ? matchedMilestone.title
-                      : specialDates[0]?.title || "Milestone Special"}
+                    {matchedMilestone ? matchedMilestone.title : specialDates[0]?.title || 'Milestone Special'}
                   </h3>
                   <p className="font-hand text-xl text-white/95 dark:text-warm-100 leading-relaxed mb-4">
-                    "
-                    {matchedMilestone
-                      ? matchedMilestone.message
-                      : specialDates[0]?.message}
-                    "
+                    "{matchedMilestone ? matchedMilestone.message : specialDates[0]?.message}"
                   </p>
                 </div>
               )}
 
               {/* Priority 2 Message */}
-              {(isMonthly15th || (overrideKey && previewMode === "pamper")) && (
+              {(isMonthly15th || (overrideKey && previewMode === 'pamper')) && (
                 <div>
                   <h3 className="font-display text-xl sm:text-2xl font-bold text-white dark:text-rose-300 mb-3">
-                    {matchedPamper?.title ||
-                      "Your Monthly Comfort & Pamper Capsule 🧸🍫"}
+                    {matchedPamper?.title || 'Your Monthly Comfort & Pamper Capsule 🧸🍫'}
                   </h3>
                   <p className="font-hand text-lg sm:text-xl text-white/95 dark:text-warm-100 leading-relaxed mb-4">
                     "{matchedPamper?.message}"
@@ -324,7 +397,7 @@ export default function TimeCapsule() {
               )}
 
               {/* Priority 3 Message */}
-              {(isSunday || (overrideKey && previewMode === "sunday")) &&
+              {(isSunday || (overrideKey && previewMode === 'sunday')) &&
                 !isMilestone &&
                 !isMonthly15th && (
                   <div>
@@ -337,7 +410,7 @@ export default function TimeCapsule() {
                   </div>
                 )}
 
-              {/* ── Interactive Treat Selector & Custom Input (Upgraded for All Unlocked States) ── */}
+              {/* ── Interactive Treat Selector & Custom Input ── */}
               <div className="mt-5 pt-5 border-t border-white/10 text-left">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-mono uppercase tracking-wider text-amber-200 dark:text-amber-300 font-bold flex items-center gap-1.5">
@@ -362,11 +435,11 @@ export default function TimeCapsule() {
                         onClick={() => toggleTreat(item)}
                         className={`px-3 py-1.5 rounded-2xl text-xs font-medium transition-all duration-200 flex items-center gap-1.5 ${
                           isSelected
-                            ? "bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-md shadow-rose-600/40 ring-2 ring-rose-300/50 scale-[1.02]"
-                            : "bg-white/20 hover:bg-white/30 border border-white/30 text-white dark:bg-white/5 dark:text-warm-200 dark:border-white/10 dark:hover:bg-white/10"
+                            ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-md shadow-rose-600/40 ring-2 ring-rose-300/50 scale-[1.02]'
+                            : 'bg-white/20 hover:bg-white/30 border border-white/30 text-white dark:bg-white/5 dark:text-warm-200 dark:border-white/10 dark:hover:bg-white/10'
                         }`}
                       >
-                        <span>{isSelected ? "✓" : "+"}</span>
+                        <span>{isSelected ? '✓' : '+'}</span>
                         <span>{item}</span>
                       </button>
                     );
@@ -397,17 +470,9 @@ export default function TimeCapsule() {
                 </button>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-stone-700 dark:text-warm-300/60">
-                <span>
-                  Unlocked on{" "}
-                  {now.toLocaleDateString(undefined, {
-                    month: "short",
-                    day: "numeric",
-                  })}
-                </span>
-                <span className="font-hand text-amber-300 text-sm">
-                  Always yours, Mudassir ♥
-                </span>
+              <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-white/60 dark:text-warm-300/60">
+                <span>Unlocked on {now.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
+                <span className="font-hand text-amber-300 text-sm">Always yours, Mudassir ♥</span>
               </div>
             </motion.div>
           ) : (
@@ -418,34 +483,33 @@ export default function TimeCapsule() {
                 🔒
               </div>
 
-              <span className="text-xs font-mono uppercase tracking-widest text-rose-900/90 dark:text-amber-300 font-bold block mb-1">
+              <span className="text-xs font-mono uppercase tracking-widest text-white/90 dark:text-amber-300 font-bold block mb-1">
                 CAPSULE CURRENTLY SEALED
               </span>
 
-              <h3 className="font-display text-xl sm:text-2xl font-bold text-rose-950 dark:text-white mb-2">
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-white dark:text-white mb-2">
                 Time-Locked Love Note
               </h3>
 
               {/* Softly Blurred Preview Text */}
-              <p className="font-hand text-base sm:text-lg text-stone-800 dark:text-warm-200/40 select-none blur-[4px] pointer-events-none mb-6">
-                "Words fall short when I try to describe how special today is
-                for us... Take good care of yourself today, my strong girl..."
+              <p className="font-hand text-base sm:text-lg text-white/40 dark:text-warm-200/40 select-none blur-[4px] pointer-events-none mb-6">
+                "Words fall short when I try to describe how special today is for us... Take good care of yourself today, my strong girl..."
               </p>
 
               {/* Live Ticking Countdown Box */}
               <div className="grid grid-cols-4 gap-2 sm:gap-3 max-w-sm mx-auto mb-6">
                 {[
-                  { val: days, label: "DAYS" },
-                  { val: hours, label: "HOURS" },
-                  { val: minutes, label: "MINS" },
-                  { val: seconds, label: "SECS" },
+                  { val: days, label: 'DAYS' },
+                  { val: hours, label: 'HOURS' },
+                  { val: minutes, label: 'MINS' },
+                  { val: seconds, label: 'SECS' },
                 ].map((item, i) => (
                   <div
                     key={i}
                     className="p-2 sm:p-3 rounded-2xl bg-white/20 dark:bg-stone-900/90 border border-white/30 dark:border-amber-400/20 flex flex-col items-center"
                   >
                     <span className="font-mono text-xl sm:text-2xl font-bold text-gradient-gold">
-                      {String(item.val).padStart(2, "0")}
+                      {String(item.val).padStart(2, '0')}
                     </span>
                     <span className="text-[10px] font-mono text-white/80 dark:text-warm-400/70">
                       {item.label}
@@ -457,13 +521,289 @@ export default function TimeCapsule() {
               {/* Subtle Pill Badge for Next Unlock */}
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/20 border border-white/30 text-xs text-white dark:bg-white/5 dark:border-white/10 dark:text-amber-200">
                 <span>Next unlock:</span>
-                <span className="font-bold text-amber-200 dark:text-amber-300">
-                  {nextUnlock.label}
-                </span>
+                <span className="font-bold text-amber-200 dark:text-amber-300">{nextUnlock.label}</span>
               </div>
             </div>
           )}
         </div>
+
+        {/* ── 2. Love Card Deck (Always Accessible & Fully Rendered) ── */}
+        <div className="w-full max-w-xl mb-10">
+          <div className="flex items-center justify-between mb-3 px-1">
+            <span className="text-xs font-mono uppercase tracking-widest text-amber-200 dark:text-amber-300 font-bold flex items-center gap-1.5">
+              <span>🃏</span>
+              <span>Our Love Card Deck</span>
+            </span>
+            <span className="text-xs font-mono text-white/80 dark:text-warm-300/80">
+              Card {deckIndex + 1} of {deck.length}
+            </span>
+          </div>
+
+          <div className="relative min-h-[220px] flex items-center justify-center mb-3">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={deckIndex}
+                initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.94, y: -12 }}
+                transition={{ duration: 0.3, ease: 'easeOut' }}
+                onClick={drawNextCard}
+                className="w-full min-h-[220px] p-6 sm:p-8 rounded-3xl cursor-pointer select-none text-center flex flex-col items-center justify-between transition-all bg-white/85 dark:bg-slate-900/80 backdrop-blur-md text-stone-900 dark:text-rose-50 border border-rose-200/80 dark:border-indigo-400/30 shadow-xl hover:shadow-2xl hover:scale-[1.01] active:scale-[0.99] relative overflow-hidden group"
+              >
+                {/* Top Badge & Counter */}
+                <div className="w-full flex items-center justify-between mb-3">
+                  <span className="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-rose-500/15 text-rose-700 dark:bg-rose-500/25 dark:text-rose-300 border border-rose-300/40">
+                    {currentCard.category || 'Love Reason'}
+                  </span>
+                  <span className="text-xs font-mono font-semibold text-stone-700 dark:text-rose-200/80">
+                    #{deckIndex + 1}
+                  </span>
+                </div>
+
+                {/* Card Content */}
+                <div className="my-auto py-2">
+                  <span className="text-4xl sm:text-5xl mb-3 block drop-shadow-sm group-hover:scale-110 transition-transform select-none">
+                    {currentCard.emoji || '💖'}
+                  </span>
+                  {currentCard.title && (
+                    <h4 className="font-display text-lg sm:text-xl font-bold text-stone-900 dark:text-white mb-2">
+                      {currentCard.title}
+                    </h4>
+                  )}
+                  <p className="font-hand text-xl sm:text-2xl text-stone-900 dark:text-rose-50 leading-relaxed max-w-md mx-auto">
+                    "{currentCard.message}"
+                  </p>
+                </div>
+
+                {/* Bottom hint */}
+                <span className="text-[11px] font-hand text-stone-600 dark:text-rose-300/70 mt-3 select-none">
+                  Tap card or use buttons below for next reason ✨
+                </span>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Action Buttons: Next & Shuffle */}
+          <div className="flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={drawNextCard}
+              className="px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-semibold text-xs sm:text-sm shadow-md transition-all flex items-center gap-1.5"
+            >
+              <span>Next Card</span>
+              <span>➔</span>
+            </button>
+            <button
+              type="button"
+              onClick={shuffleDeck}
+              className="px-4 py-2.5 rounded-full bg-white/20 hover:bg-white/30 dark:bg-white/10 dark:hover:bg-white/15 border border-white/30 dark:border-white/20 text-white font-medium text-xs sm:text-sm active:scale-95 transition-all flex items-center gap-1.5"
+            >
+              <span>🔀</span>
+              <span>Shuffle Deck</span>
+            </button>
+          </div>
+        </div>
+
+        {/* ── 3. 3-Second Virtual Hug with Photo Reveal ── */}
+        <div className="w-full max-w-xl mb-10">
+          <div className="flex items-center justify-between mb-3 px-1">
+            <span className="text-xs font-mono uppercase tracking-wider text-amber-200 dark:text-amber-300 font-bold flex items-center gap-1.5">
+              <span>🤗</span>
+              <span>Virtual Hug • Press & Hold for 3s</span>
+            </span>
+          </div>
+
+          <AnimatePresence mode="wait">
+            {!hugComplete ? (
+              /* HOLD BUTTON STATE */
+              <motion.div
+                key="hug-prompt"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="p-6 sm:p-8 rounded-3xl bg-white/15 dark:bg-slate-900/60 backdrop-blur-md border border-white/20 dark:border-indigo-400/25 shadow-xl flex flex-col items-center justify-center"
+              >
+                <div className="relative mb-4">
+                  {/* Circular Progress Ring */}
+                  <svg className="w-32 h-32 -rotate-90">
+                    <circle
+                      cx="64"
+                      cy="64"
+                      r="54"
+                      fill="transparent"
+                      stroke="rgba(255,255,255,0.15)"
+                      strokeWidth="7"
+                    />
+                    <circle
+                      cx="64"
+                      cy="64"
+                      r="54"
+                      fill="transparent"
+                      stroke="#F43F5E"
+                      strokeWidth="7"
+                      strokeLinecap="round"
+                      strokeDasharray={2 * Math.PI * 54}
+                      strokeDashoffset={2 * Math.PI * 54 * (1 - hugProgress / 100)}
+                      className="transition-all duration-75"
+                    />
+                  </svg>
+
+                  {/* Interactive Hold Button */}
+                  <button
+                    type="button"
+                    onMouseDown={startHug}
+                    onMouseUp={cancelHug}
+                    onMouseLeave={cancelHug}
+                    onTouchStart={startHug}
+                    onTouchEnd={cancelHug}
+                    onTouchCancel={cancelHug}
+                    aria-label="Press and hold for 3 seconds to receive a virtual hug"
+                    className={`absolute inset-0 w-full h-full rounded-full flex flex-col items-center justify-center select-none transition-transform duration-200 ${
+                      hugProgress > 0 ? 'scale-110 shadow-rose-500/50' : 'hover:scale-105'
+                    }`}
+                  >
+                    <span className="text-4xl animate-heartbeat">🫂</span>
+                    {hugProgress > 0 && (
+                      <span className="text-[11px] font-mono font-bold text-amber-200 mt-0.5">
+                        {Math.round(hugProgress)}%
+                      </span>
+                    )}
+                  </button>
+                </div>
+
+                <p className="font-display text-base sm:text-lg font-bold text-white mb-1">
+                  Press &amp; Hold for a Warm Virtual Hug 🤗
+                </p>
+                <p className="font-hand text-sm sm:text-base text-white/80 dark:text-warm-300/80">
+                  {hugProgress > 0
+                    ? `Holding tight... ${Math.round(hugProgress)}% 💕`
+                    : 'Hold down for 3 full seconds to unlock our hug'}
+                </p>
+              </motion.div>
+            ) : (
+              /* REVEALED CELEBRATORY HUG CARD */
+              <motion.div
+                key="hug-revealed"
+                initial={{ opacity: 0, scale: 0.9, y: 15 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9, y: -15 }}
+                transition={{ type: 'spring', damping: 22, stiffness: 280 }}
+                className="p-6 sm:p-8 rounded-3xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-2 border-rose-300/80 dark:border-indigo-400/40 shadow-2xl text-center relative overflow-hidden"
+              >
+                {/* Badge */}
+                <div className="inline-block mb-3">
+                  <span className="px-3.5 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-rose-500/15 text-rose-700 dark:bg-rose-500/25 dark:text-rose-300 border border-rose-300/40">
+                    <span>🫂</span> Warmest Virtual Hug Delivered
+                  </span>
+                </div>
+
+                {/* Attached Special Image */}
+                <div className="w-full mb-4 flex items-center justify-center">
+                  <img
+                    src={DATA.timeCapsuleConfig?.hugImageUrl || '/images/virtual-hug.jpg'}
+                    alt="Our Warm Virtual Hug"
+                    className="w-full max-h-72 object-contain rounded-2xl border border-rose-300/60 dark:border-indigo-400/30 shadow-lg bg-black/5 dark:bg-black/30"
+                    onError={(e) => {
+                      e.target.style.display = 'none';
+                    }}
+                  />
+                </div>
+
+                {/* Heartfelt Affirmation Underneath */}
+                <h4 className="font-display text-xl sm:text-2xl font-bold text-stone-900 dark:text-white mb-2">
+                  Always In My Arms &amp; Heart, Saizzu 💖
+                </h4>
+
+                <p className="font-hand text-xl sm:text-2xl text-stone-800 dark:text-rose-100 leading-relaxed mb-5 max-w-lg mx-auto">
+                  "Whenever the distance feels far or life gets tiring, hold this hug tight. My heart is always right beside you, whispering that you are safe, cherished, and loved beyond measure."
+                </p>
+
+                {/* Replay Option */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHugComplete(false);
+                    setHugProgress(0);
+                  }}
+                  className="px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-semibold text-xs sm:text-sm shadow-md transition-all inline-flex items-center gap-2"
+                >
+                  <span>🔄</span>
+                  <span>Hold Again</span>
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* ── 4. Couple Dare & Deep Question Prompts ── */}
+        {dares.length > 0 && (
+          <div className="w-full max-w-xl">
+            <div className="flex items-center justify-between mb-3 px-1">
+              <span className="text-xs font-mono uppercase tracking-wider text-amber-200 dark:text-amber-300 font-bold flex items-center gap-1.5">
+                <span>🎲</span>
+                <span>Couple Dare / Deep Question</span>
+              </span>
+            </div>
+
+            <div className="p-5 rounded-3xl bg-white/15 dark:bg-slate-900/60 backdrop-blur-md border border-white/20 dark:border-indigo-400/25 mb-3 text-center min-h-[110px] flex flex-col items-center justify-center shadow-lg">
+              <AnimatePresence mode="wait">
+                {dareRevealed && currentDare ? (
+                  <motion.div
+                    key={`dare-${dareIndex}`}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                  >
+                    <span
+                      className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider mb-2 font-bold ${
+                        currentDare.type === 'dare'
+                          ? 'bg-rose-500/20 text-rose-300 border border-rose-400/30'
+                          : 'bg-purple-500/20 text-purple-300 border border-purple-400/30'
+                      }`}
+                    >
+                      {currentDare.type === 'dare' ? '🔥 Dare' : '💭 Question'}
+                    </span>
+                    <p className="font-hand text-lg sm:text-xl text-white leading-relaxed">
+                      {currentDare.prompt}
+                    </p>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="dare-hidden"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                  >
+                    <span className="text-3xl block mb-1">🎲</span>
+                    <p className="font-hand text-base text-white/70">
+                      Tap below to reveal a spontaneous dare or question...
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <div className="flex items-center justify-center gap-2">
+              {!dareRevealed ? (
+                <button
+                  type="button"
+                  onClick={() => setDareRevealed(true)}
+                  className="text-xs px-5 py-2.5 rounded-full bg-gradient-to-r from-rose-600 to-purple-600 text-white font-semibold shadow-md hover:brightness-110 active:scale-95 transition-all"
+                >
+                  Reveal Dare / Question ✨
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={nextDare}
+                  className="text-xs px-4 py-2 rounded-full bg-white/20 hover:bg-white/30 border border-white/25 text-white font-medium active:scale-95 transition-all"
+                >
+                  Next Prompt ➔
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

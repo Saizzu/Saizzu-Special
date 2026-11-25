@@ -105,7 +105,7 @@ export default function MoonPhase() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.1 }}
-          className="font-display text-2xl sm:text-4xl md:text-5xl font-bold text-rose-950 dark:text-gradient-gold mb-2 sm:mb-3"
+          className="font-display text-2xl sm:text-4xl md:text-5xl font-bold text-white dark:text-gradient-gold mb-2 sm:mb-3 drop-shadow-sm"
         >
           The Moon That Night
         </motion.h2>
@@ -116,7 +116,7 @@ export default function MoonPhase() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.2 }}
-          className="font-hand text-lg sm:text-xl text-stone-800 dark:text-warm-200 mb-6 sm:mb-8 max-w-lg"
+          className="font-hand text-lg sm:text-xl text-white/90 dark:text-warm-200 mb-6 sm:mb-8 max-w-lg"
         >
           November 26, 2023 — The exact sky that looked down upon our beginning
         </motion.p>
@@ -296,12 +296,12 @@ export default function MoonPhase() {
             transition={{ delay: 0.4 }}
             className="space-y-2 max-w-md mx-auto"
           >
-            <p className="font-hand text-xl sm:text-2xl text-stone-900 dark:text-warm-100 leading-relaxed">
+            <p className="font-hand text-xl sm:text-2xl text-white/95 dark:text-warm-100 leading-relaxed">
               "The same moon that lights up the sky tonight is the one that
               watched two souls become one."
             </p>
 
-            <p className="font-hand text-sm sm:text-base text-rose-800 dark:text-rose-300/80">
+            <p className="font-hand text-sm sm:text-base text-rose-200 dark:text-rose-300/80">
               Chaand mein bhi tera hi chehra nazar aata hai... ✨
             </p>
           </motion.div>

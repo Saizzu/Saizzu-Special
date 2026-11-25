@@ -67,7 +67,7 @@ export default function OpenWhenCapsules() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.2 }}
-          className="font-hand text-lg sm:text-xl text-stone-900 dark:text-warm-200 mb-8 sm:mb-12 max-w-lg"
+          className="font-hand text-lg sm:text-xl text-white/90 dark:text-warm-200 mb-8 sm:mb-12 max-w-lg"
         >
           No matter how your mood changes, there is a letter waiting right here
           for your heart

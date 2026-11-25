@@ -241,6 +241,14 @@ const DATA = {
       youtubeId: "BgmVrguFO4o",
       color: "#DB2777",
     },
+    {
+      title: "Taminy 'Aleek",
+      artist: "Mohamed Fouad",
+      reason:
+        "Because whenever we’re apart, my heart constantly longs to know you’re safe and well—holding onto your photo and your presence until I see you again.",
+      youtubeId: "wd2eyMxQMio",
+      color: "#4F46E5",
+    },
   ],
 
   // ── Photo Gallery ──────────────────────────────────────────
@@ -284,6 +292,7 @@ const DATA = {
   whatsappNumber: "917205333213",
 
   timeCapsuleConfig: {
+    hugImageUrl: "/images/virtual-hug.jpg",
     unlockEverySunday: true,
     monthlyPamperDay: 15, // Unlocks on the 15th of EVERY month with comfort & pamper surprises
     specialDates: [
@@ -326,6 +335,146 @@ const DATA = {
       "Happy Sunday, Saizzu! Today is all about relaxing and receiving endless love. Tell me, which craving are we fulfilling today—Chicken Biryani or Brown Gulab Jamun? 😉",
       "Sunday Reminder: No matter how busy the entire week gets, my real peace always begins the moment I talk to you. ❤️",
       "It's Sunday! The Time Capsule has unlocked—and today's reward is an unscheduled long walk and ice cream together! 🍦",
+    ],
+
+    // ── Smart Love Card Deck (non-repeating, shuffled) ──────────
+    cardDeck: [
+      {
+        emoji: "💌",
+        category: "Promise",
+        message:
+          "I promise to always listen, even when I'm sleepy and you need to vent at 2 AM.",
+      },
+      {
+        emoji: "🌙",
+        category: "Memory",
+        message:
+          "Remember our first late-night call? We didn't want to hang up, and honestly, I still never do.",
+      },
+      {
+        emoji: "🫂",
+        category: "Comfort",
+        message:
+          "On your worst days, I want to be the first person you turn to — not because I can fix everything, but because I'll stay.",
+      },
+      {
+        emoji: "🔥",
+        category: "Confession",
+        message:
+          "Sometimes I re-read our old chats just to relive the butterflies all over again.",
+      },
+      {
+        emoji: "🌹",
+        category: "Appreciation",
+        message:
+          "Thank you for being the kind of person who makes me want to be better every single day.",
+      },
+      {
+        emoji: "☀️",
+        category: "Promise",
+        message:
+          "I promise to never let a fight last longer than the day — because losing you for even a second isn't worth any ego.",
+      },
+      {
+        emoji: "🍫",
+        category: "Fun",
+        message:
+          "Official Coupon: One free Dairy Milk Silk bar, redeemable anytime you pout. No expiry date.",
+      },
+      {
+        emoji: "🎵",
+        category: "Memory",
+        message:
+          "Every time 'Haan Tu Hai' plays, my heart whispers your name before my lips even can.",
+      },
+      {
+        emoji: "💎",
+        category: "Deep",
+        message:
+          "You're not just the love of my life — you're the proof that duas get accepted.",
+      },
+      {
+        emoji: "🌸",
+        category: "Appreciation",
+        message:
+          "The way you care about my deen and akhirah makes me fall in love with you in a way words can't explain.",
+      },
+      {
+        emoji: "📞",
+        category: "Fun",
+        message:
+          "Coupon: One 2-hour uninterrupted video call where I won't say 'okay, let me go now' even once.",
+      },
+      {
+        emoji: "✨",
+        category: "Confession",
+        message:
+          "I've never told anyone this, but you're the only person whose voice can calm me down when the whole world feels loud.",
+      },
+    ],
+
+    // ── Couple Dare / Deep Question Prompts ─────────────────────
+    coupleDares: [
+      {
+        type: "dare",
+        prompt:
+          "Send Mudassir the most embarrassing selfie on your camera roll right now! 📸🙈",
+      },
+      {
+        type: "question",
+        prompt:
+          "What's one thing about Mudassir that you noticed on Day 1 and still love today?",
+      },
+      {
+        type: "dare",
+        prompt:
+          "Voice-note Mudassir singing your favourite song line — right now, no backing out! 🎤",
+      },
+      {
+        type: "question",
+        prompt:
+          "If you could relive one day of our relationship, which one would you pick and why?",
+      },
+      {
+        type: "dare",
+        prompt:
+          "Text Mudassir 'I love you' in 5 different languages (Google allowed 😂)",
+      },
+      {
+        type: "question",
+        prompt:
+          "What's one fear you have about us, and one dream you have for us?",
+      },
+      {
+        type: "dare",
+        prompt:
+          "Call Mudassir right now and say 'I miss you' three times without laughing! 📞",
+      },
+      {
+        type: "question",
+        prompt:
+          "What's the sweetest thing Mudassir has ever done that you've never told him you noticed?",
+      },
+      {
+        type: "dare",
+        prompt:
+          "Write a 4-line shayari about Mudassir — in Urdu — right now. No time limit, full marks for trying! ✍️",
+      },
+      {
+        type: "question",
+        prompt:
+          "If we could live anywhere in the world for a month together, where would you choose?",
+      },
+      {
+        type: "dare",
+        prompt:
+          "Screenshot this dare and send it to Mudassir with the caption: 'You owe me Biryani for doing this!' 🍗",
+      },
+      {
+        type: "question",
+        prompt:
+          "What's one habit of yours you think Mudassir secretly finds adorable?",
+      },
     ],
   },
 
@@ -384,7 +533,8 @@ const DATA = {
         "Excuse me, Saizzu?! How could you forget our college-gate panipuri and ice cream? Now you owe me a treat! 😜",
     },
     {
-      question: "When your mood is off, which sweets can instantly cheer you up?",
+      question:
+        "When your mood is off, which sweets can instantly cheer you up?",
       options: [
         "Dark Chocolate & Pastry",
         "Soanpapdi and Brown Gulab Jamun",
@@ -441,11 +591,7 @@ const DATA = {
       "Late Night Call 📞",
       "Just Hugs & Talks 🤗",
     ],
-    urgencies: [
-      "Right Now 🚨",
-      "This Evening 🌇",
-      "This Coming Sunday ✨",
-    ],
+    urgencies: ["Right Now 🚨", "This Evening 🌇", "This Coming Sunday ✨"],
   },
 };
 

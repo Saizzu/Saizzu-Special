@@ -54,7 +54,7 @@ export default function LoveEnvelope() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.2 }}
-          className="font-hand text-lg sm:text-xl text-stone-900 dark:text-warm-300 mb-8 sm:mb-12 max-w-md mx-auto"
+          className="font-hand text-lg sm:text-xl text-white/90 dark:text-warm-300 mb-8 sm:mb-12 max-w-md mx-auto"
         >
           Tap the wax seal to break the seal and read what my soul wrote for you
         </motion.p>

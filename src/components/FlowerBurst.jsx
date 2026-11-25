@@ -103,7 +103,7 @@ export default function FlowerBurst() {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: showToast ? 1 : 0, y: showToast ? 0 : 10 }}
-            className={`mt-4 font-hand text-xl text-rose-700 dark:text-rose-300 transition-opacity duration-300 ${
+            className={`mt-4 font-hand text-xl text-rose-200 dark:text-rose-300 transition-opacity duration-300 ${
               showToast ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >

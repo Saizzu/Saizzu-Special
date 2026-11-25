@@ -61,7 +61,7 @@ body {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #FFF0F3;
+  background: #e3326d;
 }
 ::-webkit-scrollbar-thumb {
   background: #FB7185;

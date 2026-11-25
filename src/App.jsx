@@ -75,9 +75,9 @@ export default function App() {
         }`}
         style={{
           zIndex: 0,
-          background: 'hsla(348, 92%, 56%, 1)',
+          background: '#e3326d',
           backgroundImage:
-            'linear-gradient(90deg, hsla(348, 92%, 56%, 1) 0%, hsla(325, 84%, 36%, 1) 100%)',
+            'linear-gradient(90deg, rgba(227, 50, 109, 1) 0%, rgba(144, 96, 219, 1) 50%, rgba(207, 66, 80, 1) 100%)',
         }}
       />
 

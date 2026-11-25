@@ -120,7 +120,7 @@ export default function PhotoCarousel() {
 
             {/* Handwritten Caption on Chin */}
             <div className="mt-5 text-center px-4 min-h-[50px] flex items-center justify-center">
-              <p className="font-hand text-2xl text-stone-800 dark:text-rose-100 font-semibold">
+              <p className="font-hand text-2xl text-rose-900 dark:text-rose-100 font-semibold">
                 "{current.caption}"
               </p>
             </div>
