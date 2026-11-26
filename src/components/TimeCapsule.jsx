@@ -122,6 +122,11 @@ export default function TimeCapsule() {
   // ── Virtual Hug (3-second hold button with image reveal) ──────
   const [hugProgress, setHugProgress] = useState(0);
   const [hugComplete, setHugComplete] = useState(false);
+  const [isHugSongPlaying, setIsHugSongPlaying] = useState(false);
+  const [useAudioFallback, setUseAudioFallback] = useState(false);
+  const hugAudioRef = useRef(null);
+  const youtubeIframeRef = useRef(null);
+  const hugSong = DATA.timeCapsuleConfig?.hugSong;
   const hugAnimFrameRef = useRef(null);
   const hugStartTimeRef = useRef(null);
   const HUG_DURATION = 3000; // 3 seconds
@@ -139,6 +144,7 @@ export default function TimeCapsule() {
       if (pct >= 100) {
         hugStartTimeRef.current = null;
         setHugComplete(true);
+        setIsHugSongPlaying(true);
         confetti({
           particleCount: 90,
           spread: 95,
@@ -151,6 +157,66 @@ export default function TimeCapsule() {
     };
 
     hugAnimFrameRef.current = requestAnimationFrame(updateProgress);
+  }, [hugComplete]);
+
+  // ── Toggle Hug Audio (Play / Pause via photo tap) ────────────
+  const toggleHugAudio = useCallback(() => {
+    setIsHugSongPlaying((prev) => {
+      const nextState = !prev;
+      // HTML5 audio playback control
+      if (hugAudioRef.current && !useAudioFallback) {
+        if (nextState) {
+          hugAudioRef.current.play().catch(() => setUseAudioFallback(true));
+        } else {
+          hugAudioRef.current.pause();
+        }
+      }
+      // YouTube Iframe API control via postMessage
+      if (youtubeIframeRef.current && youtubeIframeRef.current.contentWindow) {
+        const cmd = nextState ? 'playVideo' : 'pauseVideo';
+        try {
+          youtubeIframeRef.current.contentWindow.postMessage(
+            JSON.stringify({ event: 'command', func: cmd, args: '' }),
+            '*'
+          );
+        } catch (err) {}
+      }
+      return nextState;
+    });
+  }, [useAudioFallback]);
+
+  // ── Auto-play Hug Song from 0:32 when Hug Unlocks ─────────────
+  useEffect(() => {
+    if (hugComplete && hugSong) {
+      setIsHugSongPlaying(true);
+      if (hugSong.mp3Url && hugAudioRef.current) {
+        hugAudioRef.current.currentTime = hugSong.startTime || 32;
+        const playPromise = hugAudioRef.current.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {
+            // If local MP3 file not found or browser blocks audio, fall back to YouTube audio
+            setUseAudioFallback(true);
+          });
+        }
+      } else if (hugSong.youtubeId) {
+        setUseAudioFallback(true);
+      }
+    } else {
+      if (hugAudioRef.current) {
+        hugAudioRef.current.pause();
+        hugAudioRef.current.currentTime = hugSong?.startTime || 32;
+      }
+      if (youtubeIframeRef.current && youtubeIframeRef.current.contentWindow) {
+        try {
+          youtubeIframeRef.current.contentWindow.postMessage(
+            JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }),
+            '*'
+          );
+        } catch (e) {}
+      }
+      setIsHugSongPlaying(false);
+      setUseAudioFallback(false);
+    }
   }, [hugComplete]);
 
   const cancelHug = useCallback(() => {
@@ -167,6 +233,17 @@ export default function TimeCapsule() {
   useEffect(() => {
     return () => {
       if (hugAnimFrameRef.current) cancelAnimationFrame(hugAnimFrameRef.current);
+      if (hugAudioRef.current) {
+        hugAudioRef.current.pause();
+      }
+      if (youtubeIframeRef.current && youtubeIframeRef.current.contentWindow) {
+        try {
+          youtubeIframeRef.current.contentWindow.postMessage(
+            JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }),
+            '*'
+          );
+        } catch (e) {}
+      }
     };
   }, []);
 
@@ -754,16 +831,63 @@ export default function TimeCapsule() {
                   </span>
                 </div>
 
-                {/* Attached Special Image with romantic frame */}
-                <div className="w-full mb-4 flex items-center justify-center relative group">
+                {/* 1. Completely Hidden Background Playback */}
+                {/* Native HTML5 Audio */}
+                {hugSong?.mp3Url && (
+                  <audio
+                    ref={hugAudioRef}
+                    src={hugSong.mp3Url}
+                    preload="auto"
+                    onError={() => setUseAudioFallback(true)}
+                  />
+                )}
+
+                {/* Strictly Invisible YouTube Embed Fallback (IFrame Player API enabled) */}
+                {useAudioFallback && hugSong?.youtubeId && (
+                  <iframe
+                    ref={youtubeIframeRef}
+                    width="0"
+                    height="0"
+                    src={`https://www.youtube.com/embed/${hugSong.youtubeId}?autoplay=1&enablejsapi=1&start=${hugSong.startTime || 32}&controls=0`}
+                    title="Background Hug Audio"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    className="hidden w-0 h-0 pointer-events-none opacity-0 absolute"
+                    style={{ position: 'absolute', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' }}
+                    tabIndex="-1"
+                    aria-hidden="true"
+                  />
+                )}
+
+                {/* 2. Interactive Revealed Hug Image - Tap to Pause & Play */}
+                <div
+                  onClick={toggleHugAudio}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      toggleHugAudio();
+                    }
+                  }}
+                  className="w-full mb-4 flex items-center justify-center relative group cursor-pointer select-none"
+                  title={isHugSongPlaying ? "Tap photo to pause music" : "Tap photo to play music"}
+                >
                   <img
                     src={DATA.timeCapsuleConfig?.hugImageUrl || '/images/virtual-hug.jpg'}
                     alt="Our Warm Virtual Hug"
-                    className="w-full max-h-72 object-contain rounded-2xl border-2 border-rose-300/70 dark:border-indigo-400/40 shadow-2xl bg-black/10 dark:bg-black/30 group-hover:scale-[1.01] transition-transform duration-300"
+                    className="w-full max-h-72 object-contain rounded-2xl border-2 border-rose-300/70 dark:border-indigo-400/40 shadow-2xl bg-black/10 dark:bg-black/30 group-hover:scale-[1.01] active:scale-[0.99] transition-transform duration-300"
                     onError={(e) => {
                       e.target.style.display = 'none';
                     }}
                   />
+
+                  {/* Minimal subtle corner icon badge */}
+                  <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/60 dark:bg-slate-900/80 backdrop-blur-md border border-white/25 dark:border-rose-300/30 text-white text-[11px] font-mono flex items-center gap-1.5 opacity-80 group-hover:opacity-100 transition-all shadow-md pointer-events-none">
+                    <span>{isHugSongPlaying ? '⏸️' : '▶️'}</span>
+                    <span className="text-[10px] text-white/90">
+                      {isHugSongPlaying ? 'Tap to pause' : 'Tap to play'}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Heartfelt Affirmation Underneath with Shimmer */}
@@ -781,6 +905,19 @@ export default function TimeCapsule() {
                   onClick={() => {
                     setHugComplete(false);
                     setHugProgress(0);
+                    setIsHugSongPlaying(false);
+                    if (hugAudioRef.current) {
+                      hugAudioRef.current.pause();
+                      hugAudioRef.current.currentTime = hugSong?.startTime || 32;
+                    }
+                    if (youtubeIframeRef.current && youtubeIframeRef.current.contentWindow) {
+                      try {
+                        youtubeIframeRef.current.contentWindow.postMessage(
+                          JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }),
+                          '*'
+                        );
+                      } catch (e) {}
+                    }
                   }}
                   className="px-5 py-2.5 rounded-full bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 active:scale-95 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-rose-500/25 border border-rose-300/40 transition-all inline-flex items-center gap-2 group"
                 >

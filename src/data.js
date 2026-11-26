@@ -293,6 +293,15 @@ const DATA = {
 
   timeCapsuleConfig: {
     hugImageUrl: "/images/virtual-hug.jpg",
+    hugSong: {
+      title: "Deewana Kar Raha Hai",
+      artist: "Javed Ali (Rashid Khan)",
+      reason: "Because you’ve become my sweetest habit and the only calm my heart knows—my day truly feels complete only after seeing you.",
+      mp3Url: "/audio/deewana-kar-raha-hai.mp3", // Local MP3 path in public/audio/
+      youtubeId: "3O6eYd8pUM8",
+      startTime: 32,
+      color: "#B91C1C",
+    },
     unlockEverySunday: true,
     monthlyPamperDay: 15, // Unlocks on the 15th of EVERY month with comfort & pamper surprises
     specialDates: [
