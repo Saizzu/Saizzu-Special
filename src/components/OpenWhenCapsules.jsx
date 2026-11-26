@@ -57,7 +57,7 @@ export default function OpenWhenCapsules() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.1 }}
-          className="font-display text-2xl sm:text-4xl md:text-5xl font-bold text-gold-500 dark:text-gradient-gold mb-2 sm:mb-3"
+          className="font-display text-2xl sm:text-4xl md:text-5xl font-bold text-gold-5npm 00 dark:text-gradient-gold mb-2 sm:mb-3"
         >
           "Open When..." Envelopes
         </motion.h2>
@@ -67,7 +67,7 @@ export default function OpenWhenCapsules() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.2 }}
-          className="font-hand text-lg sm:text-xl text-white/90 dark:text-warm-200 mb-8 sm:mb-12 max-w-lg"
+          className="font-hand text-lg sm:text-xl text-stone-900 dark:text-warm-200 mb-8 sm:mb-12 max-w-lg"
         >
           No matter how your mood changes, there is a letter waiting right here
           for your heart
@@ -126,7 +126,7 @@ export default function OpenWhenCapsules() {
                 exit={{ scale: 0.85, y: 30, opacity: 0 }}
                 transition={{ type: "spring", damping: 25, stiffness: 300 }}
                 onClick={(e) => e.stopPropagation()}
-                className="bg-[#2a0e22] dark:bg-stone-950 max-w-lg w-full p-6 sm:p-8 rounded-3xl border border-rose-400/40 dark:border-amber-300/40 relative max-h-[90vh] overflow-y-auto text-left shadow-2xl text-white" data-lenis-prevent
+                className="bg-[#2a0e22] dark:bg-stone-950 max-w-lg w-full p-6 sm:p-8 rounded-3xl border border-rose-400/40 dark:border-amber-300/40 relative max-h-[90vh] overflow-y-auto text-left shadow-2xl text-white"
               >
                 {/* Accessible Close Button */}
                 <button

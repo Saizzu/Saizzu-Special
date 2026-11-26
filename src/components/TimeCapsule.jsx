@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import DATA from '../data.js';
-import { GlowingEffect } from '@/components/ui/glowing-effect';
 
 const TREAT_OPTIONS = [
   'Dark & Milk Chocolates 🍫',
@@ -533,59 +532,81 @@ export default function TimeCapsule() {
           <div className="flex items-center justify-between mb-3 px-1">
             <span className="text-xs font-mono uppercase tracking-widest text-amber-200 dark:text-amber-300 font-bold flex items-center gap-1.5">
               <span>🃏</span>
-              <span>Our Love Card Deck</span>
+              <span className="shimmer-text">Our Love Card Deck</span>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-300/30 animate-pulse hidden sm:inline-block">
+                Tap to Flip ✨
+              </span>
             </span>
             <span className="text-xs font-mono text-white/80 dark:text-warm-300/80">
               Card {deckIndex + 1} of {deck.length}
             </span>
           </div>
 
-          <div className="relative min-h-[220px] flex items-center justify-center mb-3">
+          <div className="relative min-h-[225px] flex items-center justify-center mb-3">
             <AnimatePresence mode="wait">
               <motion.div
                 key={deckIndex}
-                initial={{ opacity: 0, scale: 0.94, y: 12 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.94, y: -12 }}
-                transition={{ duration: 0.3, ease: 'easeOut' }}
+                initial={{ opacity: 0, rotateY: -18, scale: 0.92, y: 16 }}
+                animate={{ opacity: 1, rotateY: 0, scale: 1, y: 0 }}
+                exit={{ opacity: 0, rotateY: 18, scale: 0.92, y: -16 }}
+                transition={{ type: "spring", damping: 22, stiffness: 260 }}
                 onClick={drawNextCard}
-                className="w-full min-h-[220px] p-6 sm:p-8 rounded-3xl cursor-pointer select-none text-center flex flex-col items-center justify-between transition-all bg-white/20 hover:bg-white/25 dark:bg-slate-900/80 backdrop-blur-xl text-white dark:text-rose-50 border border-white/30 dark:border-indigo-400/30 shadow-xl hover:shadow-2xl hover:scale-[1.01] active:scale-[0.99] relative overflow-hidden group card-highlight-glow">
-                <GlowingEffect
-                  spread={45}
-                  glow={true}
-                  disabled={false}
-                  proximity={75}
-                  inactiveZone={0.01}
-                  borderWidth={2}
-                />
+                className="w-full min-h-[225px] p-6 sm:p-8 rounded-3xl cursor-pointer select-none text-center flex flex-col items-center justify-between transition-all bg-white/20 hover:bg-white/25 dark:bg-slate-900/80 backdrop-blur-xl text-white dark:text-rose-50 border border-white/30 dark:border-indigo-400/30 shadow-2xl hover:shadow-[0_20px_50px_rgba(244,63,94,0.45)] hover:-translate-y-1.5 active:scale-[0.98] relative overflow-hidden group romantic-glow-card"
+              >
+                {/* Floating corner stars */}
+                <span className="absolute top-3 left-4 text-xs opacity-70 group-hover:scale-125 transition-transform pointer-events-none">✨</span>
+                <span className="absolute top-3 right-4 text-xs opacity-70 group-hover:scale-125 transition-transform pointer-events-none">🌸</span>
+
                 {/* Top Badge & Counter */}
-                <div className="w-full flex items-center justify-between mb-3">
-                  <span className="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-white/20 text-white dark:bg-rose-500/25 dark:text-rose-300 border border-white/30 dark:border-rose-300/40">
+                <div className="w-full flex items-center justify-between mb-3 relative z-10">
+                  <motion.span
+                    initial={{ scale: 0.8, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ delay: 0.05 }}
+                    className="px-3.5 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-white/25 text-white dark:bg-rose-500/25 dark:text-rose-300 border border-white/40 dark:border-rose-300/40 shadow-sm"
+                  >
                     {currentCard.category || 'Love Reason'}
-                  </span>
+                  </motion.span>
                   <span className="text-xs font-mono font-semibold text-white/90 dark:text-rose-200/80">
                     #{deckIndex + 1}
                   </span>
                 </div>
 
-                {/* Card Content */}
-                <div className="my-auto py-2">
-                  <span className="text-4xl sm:text-5xl mb-3 block drop-shadow-sm group-hover:scale-110 transition-transform select-none">
+                {/* Card Content with elegant staggered motion */}
+                <div className="my-auto py-2 relative z-10">
+                  <motion.span
+                    initial={{ scale: 0.5, rotate: -10 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ type: "spring", damping: 14, stiffness: 220, delay: 0.08 }}
+                    className="text-4xl sm:text-5xl mb-3 block drop-shadow-md group-hover:scale-110 transition-transform select-none"
+                  >
                     {currentCard.emoji || '💖'}
-                  </span>
+                  </motion.span>
                   {currentCard.title && (
-                    <h4 className="font-display text-lg sm:text-xl font-bold text-white dark:text-white mb-2">
+                    <motion.h4
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.12 }}
+                      className="font-display text-lg sm:text-xl font-bold text-white dark:text-white mb-2"
+                    >
                       {currentCard.title}
-                    </h4>
+                    </motion.h4>
                   )}
-                  <p className="font-hand text-xl sm:text-2xl text-white dark:text-rose-50 leading-relaxed max-w-md mx-auto">
+                  <motion.p
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.16 }}
+                    className="font-hand text-xl sm:text-2xl text-white dark:text-rose-50 leading-relaxed max-w-md mx-auto"
+                  >
                     "{currentCard.message}"
-                  </p>
+                  </motion.p>
                 </div>
 
-                {/* Bottom hint */}
-                <span className="text-[11px] font-hand text-white/80 dark:text-rose-300/70 mt-3 select-none">
-                  Tap card or use buttons below for next reason ✨
+                {/* Bottom hint with gentle pulse */}
+                <span className="text-[11px] font-hand text-white/80 dark:text-rose-300/70 mt-3 select-none flex items-center gap-1.5 relative z-10">
+                  <span>✦</span>
+                  <span>Tap card or use buttons below to draw another truth</span>
+                  <span>✦</span>
                 </span>
               </motion.div>
             </AnimatePresence>
@@ -596,17 +617,17 @@ export default function TimeCapsule() {
             <button
               type="button"
               onClick={drawNextCard}
-              className="px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-semibold text-xs sm:text-sm shadow-md transition-all flex items-center gap-1.5"
+              className="px-5 py-2.5 rounded-full bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 active:scale-95 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-rose-500/25 border border-rose-300/40 transition-all flex items-center gap-1.5 group"
             >
               <span>Next Card</span>
-              <span>➔</span>
+              <span className="group-hover:translate-x-1 transition-transform">➔</span>
             </button>
             <button
               type="button"
               onClick={shuffleDeck}
-              className="px-4 py-2.5 rounded-full bg-white/20 hover:bg-white/30 dark:bg-white/10 dark:hover:bg-white/15 border border-white/30 dark:border-white/20 text-white font-medium text-xs sm:text-sm active:scale-95 transition-all flex items-center gap-1.5"
+              className="px-4 py-2.5 rounded-full bg-white/20 hover:bg-white/30 dark:bg-white/10 dark:hover:bg-white/15 border border-white/30 dark:border-white/20 text-white font-medium text-xs sm:text-sm active:scale-95 transition-all flex items-center gap-1.5 shadow-sm"
             >
-              <span>🔀</span>
+              <span className="hover:rotate-180 transition-transform duration-500">🔀</span>
               <span>Shuffle Deck</span>
             </button>
           </div>
@@ -617,7 +638,7 @@ export default function TimeCapsule() {
           <div className="flex items-center justify-between mb-3 px-1">
             <span className="text-xs font-mono uppercase tracking-wider text-amber-200 dark:text-amber-300 font-bold flex items-center gap-1.5">
               <span>🤗</span>
-              <span>Virtual Hug • Press & Hold for 3s</span>
+              <span className="shimmer-text">Virtual Hug • Press & Hold for 3s</span>
             </span>
           </div>
 
@@ -629,9 +650,17 @@ export default function TimeCapsule() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="p-6 sm:p-8 rounded-3xl bg-white/15 dark:bg-slate-900/60 backdrop-blur-md border border-white/20 dark:border-indigo-400/25 shadow-xl flex flex-col items-center justify-center"
+                className="p-6 sm:p-8 rounded-3xl bg-white/15 dark:bg-slate-900/60 backdrop-blur-md border border-white/20 dark:border-indigo-400/25 shadow-xl flex flex-col items-center justify-center relative overflow-hidden"
               >
-                <div className="relative mb-4">
+                <div className="relative mb-5">
+                  {/* Radiating Ripple Waves during Hold */}
+                  {hugProgress > 0 && (
+                    <>
+                      <div className="hug-wave-ring" />
+                      <div className="hug-wave-ring hug-wave-ring-delayed" />
+                    </>
+                  )}
+
                   {/* Circular Progress Ring */}
                   <svg className="w-32 h-32 -rotate-90">
                     <circle
@@ -639,7 +668,7 @@ export default function TimeCapsule() {
                       cy="64"
                       r="54"
                       fill="transparent"
-                      stroke="rgba(255,255,255,0.15)"
+                      stroke="rgba(255,255,255,0.18)"
                       strokeWidth="7"
                     />
                     <circle
@@ -667,65 +696,78 @@ export default function TimeCapsule() {
                     onTouchCancel={cancelHug}
                     aria-label="Press and hold for 3 seconds to receive a virtual hug"
                     className={`absolute inset-0 w-full h-full rounded-full flex flex-col items-center justify-center select-none transition-transform duration-200 ${
-                      hugProgress > 0 ? 'scale-110 shadow-rose-500/50' : 'hover:scale-105'
+                      hugProgress > 0 ? 'scale-110 shadow-lg shadow-rose-500/50' : 'hover:scale-105'
                     }`}
                   >
-                    <span className="text-4xl animate-heartbeat">🫂</span>
+                    <span
+                      className="text-4xl transition-transform duration-200"
+                      style={{
+                        transform: `scale(${1 + (hugProgress / 100) * 0.35})`,
+                        filter: hugProgress > 0 ? 'drop-shadow(0 0 12px rgba(244,63,94,0.8))' : 'none',
+                      }}
+                    >
+                      🫂
+                    </span>
                     {hugProgress > 0 && (
-                      <span className="text-[11px] font-mono font-bold text-amber-200 mt-0.5">
+                      <span className="text-xs font-mono font-bold text-amber-200 mt-0.5 animate-pulse">
                         {Math.round(hugProgress)}%
                       </span>
                     )}
                   </button>
                 </div>
 
-                <p className="font-display text-base sm:text-lg font-bold text-white mb-1">
-                  Press &amp; Hold for a Warm Virtual Hug 🤗
+                <p className="font-display text-base sm:text-lg font-bold text-white mb-1 transition-colors">
+                  {hugProgress > 80
+                    ? 'Almost There, My Love! 🥰'
+                    : hugProgress > 30
+                    ? 'Holding You Warm & Close... 💕'
+                    : 'Press & Hold for a Warm Virtual Hug 🤗'}
                 </p>
-                <p className="font-hand text-sm sm:text-base text-white/80 dark:text-warm-300/80">
-                  {hugProgress > 0
-                    ? `Holding tight... ${Math.round(hugProgress)}% 💕`
-                    : 'Hold down for 3 full seconds to unlock our hug'}
+
+                <p className="font-hand text-sm sm:text-base text-white/90 dark:text-warm-300/90 min-h-[24px]">
+                  {hugProgress > 0 ? (
+                    <span className="shimmer-text font-bold">
+                      {hugProgress < 45
+                        ? `Embracing your soul... ${Math.round(hugProgress)}% 💕`
+                        : `Feeling our hearts beating together... ${Math.round(hugProgress)}% 💖`}
+                    </span>
+                  ) : (
+                    'Hold down for 3 full seconds to unlock our hug'
+                  )}
                 </p>
               </motion.div>
             ) : (
               /* REVEALED CELEBRATORY HUG CARD */
               <motion.div
                 key="hug-revealed"
-                initial={{ opacity: 0, scale: 0.9, y: 15 }}
+                initial={{ opacity: 0, scale: 0.88, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9, y: -15 }}
-                transition={{ type: 'spring', damping: 22, stiffness: 280 }}
-                className="p-6 sm:p-8 rounded-3xl bg-white/20 dark:bg-slate-900/90 backdrop-blur-xl border-2 border-white/35 dark:border-indigo-400/40 shadow-2xl text-center relative overflow-hidden text-white card-highlight-glow">
-                <GlowingEffect
-                  spread={50}
-                  glow={true}
-                  disabled={false}
-                  proximity={85}
-                  inactiveZone={0.01}
-                  borderWidth={2}
-                />
+                exit={{ opacity: 0, scale: 0.88, y: -20 }}
+                transition={{ type: 'spring', damping: 20, stiffness: 240 }}
+                className="p-6 sm:p-8 rounded-3xl bg-white/20 dark:bg-slate-900/90 backdrop-blur-xl border-2 border-amber-300/60 dark:border-indigo-400/50 shadow-[0_0_50px_rgba(244,63,94,0.4),0_0_30px_rgba(251,191,36,0.3)] text-center relative overflow-hidden text-white"
+              >
                 {/* Badge */}
                 <div className="inline-block mb-3">
-                  <span className="px-3.5 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-rose-500/15 text-rose-700 dark:bg-rose-500/25 dark:text-rose-300 border border-rose-300/40">
-                    <span>🫂</span> Warmest Virtual Hug Delivered
+                  <span className="px-4 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-rose-500/25 text-white dark:bg-rose-500/35 dark:text-rose-200 border border-rose-300/50 shadow-sm flex items-center gap-1.5">
+                    <span className="animate-bounce">🫂</span>
+                    <span>Warmest Virtual Hug Delivered</span>
                   </span>
                 </div>
 
-                {/* Attached Special Image */}
-                <div className="w-full mb-4 flex items-center justify-center">
+                {/* Attached Special Image with romantic frame */}
+                <div className="w-full mb-4 flex items-center justify-center relative group">
                   <img
                     src={DATA.timeCapsuleConfig?.hugImageUrl || '/images/virtual-hug.jpg'}
                     alt="Our Warm Virtual Hug"
-                    className="w-full max-h-72 object-contain rounded-2xl border border-rose-300/60 dark:border-indigo-400/30 shadow-lg bg-black/5 dark:bg-black/30"
+                    className="w-full max-h-72 object-contain rounded-2xl border-2 border-rose-300/70 dark:border-indigo-400/40 shadow-2xl bg-black/10 dark:bg-black/30 group-hover:scale-[1.01] transition-transform duration-300"
                     onError={(e) => {
                       e.target.style.display = 'none';
                     }}
                   />
                 </div>
 
-                {/* Heartfelt Affirmation Underneath */}
-                <h4 className="font-display text-xl sm:text-2xl font-bold text-white dark:text-white mb-2">
+                {/* Heartfelt Affirmation Underneath with Shimmer */}
+                <h4 className="font-display text-xl sm:text-2xl font-bold shimmer-text mb-2 drop-shadow-sm">
                   Always In My Arms &amp; Heart, Saizzu 💖
                 </h4>
 
@@ -740,9 +782,9 @@ export default function TimeCapsule() {
                     setHugComplete(false);
                     setHugProgress(0);
                   }}
-                  className="px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-semibold text-xs sm:text-sm shadow-md transition-all inline-flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-full bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 active:scale-95 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-rose-500/25 border border-rose-300/40 transition-all inline-flex items-center gap-2 group"
                 >
-                  <span>🔄</span>
+                  <span className="group-hover:rotate-180 transition-transform duration-500">🔄</span>
                   <span>Hold Again</span>
                 </button>
               </motion.div>

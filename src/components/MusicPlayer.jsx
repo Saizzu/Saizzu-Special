@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import DATA from '../data.js';
-import { GlowingEffect } from '@/components/ui/glowing-effect';
 
 export default function MusicPlayer() {
   const [activeTrack, setActiveTrack] = useState(0);
@@ -309,15 +308,8 @@ export default function MusicPlayer() {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="p-4 sm:p-6 rounded-3xl bg-gradient-to-br from-rose-500/20 via-purple-500/15 to-amber-500/20 dark:from-indigo-950/70 dark:via-purple-950/50 dark:to-slate-900/80 border-2 border-amber-400/50 dark:border-amber-400/60 shadow-xl shadow-rose-500/20 backdrop-blur-md relative overflow-hidden card-highlight-glow">
-              <GlowingEffect
-                spread={48}
-                glow={true}
-                disabled={false}
-                proximity={85}
-                inactiveZone={0.01}
-                borderWidth={2}
-              />
+              className="p-4 sm:p-6 rounded-3xl bg-gradient-to-br from-rose-500/20 via-purple-500/15 to-amber-500/20 dark:from-indigo-950/70 dark:via-purple-950/50 dark:to-slate-900/80 border-2 border-amber-400/60 dark:border-amber-400/70 shadow-2xl backdrop-blur-md relative overflow-hidden romantic-glow-card">
+              
               {/* Floating heart decoration */}
               <span className="absolute -top-1 -right-1 text-2xl select-none opacity-80 animate-pulse pointer-events-none">
                 💖

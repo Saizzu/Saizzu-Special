@@ -21,7 +21,6 @@ import PhotoCarousel from './components/PhotoCarousel';
 import MoonPhase from './components/MoonPhase';
 import TimeCapsule from './components/TimeCapsule';
 import ClosingNote from './components/ClosingNote';
-import GlowingEffectDemo from './components/glowing-effect-demo';
 import PasswordGate from './components/PasswordGate';
 import DATA from './data';
 
@@ -234,29 +233,9 @@ export default function App() {
       <TimeCapsule />
 
       
-      {/* 17. Glowing Effect Interactive Showcase (Aceternity UI) */}
-      <section className="section-light py-12 sm:py-20 px-3 sm:px-6 relative overflow-hidden">
-        <div className="max-w-6xl mx-auto relative z-10">
-          <div className="text-center mb-8 sm:mb-12">
-            <div className="inline-block mb-2 sm:mb-3">
-              <span className="pill-badge pill-badge-rose text-xs">
-                <span>✨</span> Aceternity UI Glow
-              </span>
-            </div>
-            <h2 className="font-display text-2xl sm:text-4xl md:text-5xl font-bold text-white dark:text-rose-100 mb-2 sm:mb-3 drop-shadow-sm">
-              Glowing Effect Grid
-            </h2>
-            <p className="font-hand text-lg sm:text-xl text-white/90 dark:text-rose-200/90 max-w-xl mx-auto">
-              Hover or move your cursor to illuminate the magnetic boundary
-            </p>
-          </div>
-          <div className="p-4 sm:p-8 rounded-3xl bg-white/90 dark:bg-neutral-950/90 backdrop-blur-xl border border-white/40 dark:border-neutral-800 shadow-2xl">
-            <GlowingEffectDemo />
-          </div>
-        </div>
-      </section>
+      
 
-      {/* 18. Closing Note & Signature */}
+      {/* 17. Closing Note & Signature */}
       <ClosingNote />
 
       {/* Floating Back to Top Button */}
