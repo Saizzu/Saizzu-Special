@@ -1,20 +1,20 @@
-import { useMemo } from 'react';
+import { useMemo } from "react";
 
 // ── Floating love particles & starry midnight effects ──
 const STAR_COUNT = 48;
 
-function BackgroundEffects({ darkMode = false }) {
+function BackgroundEffects({ darkMode = true }) {
   const particles = useMemo(() => {
-    const icons = ['♥', '💖', '🌹', '🌸', '✨', '💕', '💌'];
+    const icons = ["♥", "💖", "🌹", "🌸", "✨", "💕", "💌"];
     return Array.from({ length: 42 }, (_, i) => {
       const icon = icons[i % icons.length];
       const size = 16 + (i % 5) * 5; // 16px to 36px
-      const left = ((i * 2.4) + (i % 7) * 13) % 100;
+      const left = (i * 2.4 + (i % 7) * 13) % 100;
       const startTop = 80 + (i % 4) * 5;
       const duration = 12 + (i % 5) * 3;
       const delay = -(i * 0.65);
       const swayAmp = 18 + (i % 4) * 16;
-      const opacity = darkMode ? (0.15 + (i % 3) * 0.1) : (0.35 + (i % 4) * 0.15);
+      const opacity = darkMode ? 0.15 + (i % 3) * 0.1 : 0.35 + (i % 4) * 0.15;
 
       return {
         id: i,
@@ -38,7 +38,7 @@ function BackgroundEffects({ darkMode = false }) {
       size: i % 4 === 0 ? 3 : i % 2 === 0 ? 2 : 1.5,
       delay: (i * 0.2) % 4,
       duration: 1.8 + (i % 4) * 0.8,
-      color: i % 3 === 0 ? '#FDE68A' : i % 3 === 1 ? '#FDA4AF' : '#BAE6FD',
+      color: i % 3 === 0 ? "#FDE68A" : i % 3 === 1 ? "#FDA4AF" : "#BAE6FD",
     }));
   }, []);
 
@@ -95,7 +95,7 @@ function BackgroundEffects({ darkMode = false }) {
           <div
             className="absolute top-16 right-20 w-24 h-0.5 bg-gradient-to-l from-white via-amber-200 to-transparent rounded-full opacity-0"
             style={{
-              animation: 'shooting-star 9s 3s ease-in-out infinite',
+              animation: "shooting-star 9s 3s ease-in-out infinite",
             }}
           />
         </div>
@@ -110,10 +110,10 @@ function BackgroundEffects({ darkMode = false }) {
             left: `${p.left}%`,
             top: `${p.startTop}%`,
             fontSize: `${p.size}px`,
-            '--sway': `${p.swayAmp}px`,
-            '--max-op': p.opacity,
+            "--sway": `${p.swayAmp}px`,
+            "--max-op": p.opacity,
             animation: `float-heart-rise ${p.duration}s ${p.delay}s linear infinite`,
-            willChange: 'transform, opacity',
+            willChange: "transform, opacity",
           }}
         >
           {p.icon}

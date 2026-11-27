@@ -296,7 +296,8 @@ const DATA = {
     hugSong: {
       title: "Deewana Kar Raha Hai",
       artist: "Javed Ali (Rashid Khan)",
-      reason: "Because you’ve become my sweetest habit and the only calm my heart knows—my day truly feels complete only after seeing you.",
+      reason:
+        "Because you’ve become my sweetest habit and the only calm my heart knows—my day truly feels complete only after seeing you.",
       mp3Url: "/audio/deewana-kar-raha-hai.mp3", // Local MP3 path in public/audio/
       youtubeId: "3O6eYd8pUM8",
       startTime: 32,
@@ -306,44 +307,66 @@ const DATA = {
     monthlyPamperDay: 15, // Unlocks on the 15th of EVERY month with comfort & pamper surprises
     specialDates: [
       {
-        month: 9,
-        day: 17,
-        title: "17th September Special ✨",
-        message:
-          "Words fall short when I try to describe how special today is for us. Thank you for coming into my life and making everything brighter, Saizzu! ❤️",
-      },
-      {
         month: 11,
         day: 15,
-        title: "15th November Special 💖",
+        title: "15th November — Our Most Sacred Milestone 💖",
+        quotes: [
+          "15 November — Woh tareekh jab meri zindagi mein khushiyon ka sabse khoobsurat baab likha gaya. Tum meri har dua ka sabse pyaara jawaab ho, Saizzu. ❤️",
+          "Hazaron chehron mein ek tumhi par dil aaya hai, 15 November ne meri poori duniya ko tumse sajaya hai. ✨",
+          "Har saal ki 15 November mujhe yaad dilati hai ki meri zindagi ki sabse badi daulat sirf tum ho—meri Rooh-E-Mann. 💖",
+          "15 November meri rooh mein aise basi hai jaise duaon mein qubooliyat ka noor. Saizzu, tum meri poori zindagi ki sabse khoobsurat taqdeer ho. 🌹",
+        ],
         message:
-          "Happy 15th November, my love! With every passing day, my love for you only grows deeper. Always yours, Mudassir.",
+          "15 November — Woh tareekh jab meri zindagi mein khushiyon ka sabse khoobsurat baab likha gaya. Tum meri har dua ka sabse pyaara jawaab ho, Saizzu. ❤️ Hazaron chehron mein ek tumhi par dil aaya hai, 15 November ne meri poori duniya ko tumse sajaya hai. Har saal ki 15 November mujhe yaad dilati hai ki meri zindagi ki sabse badi daulat sirf tum ho—meri Rooh-E-Mann. 💖",
       },
     ],
     monthlyPamperMessages: [
       {
-        title: "Your Monthly Comfort & Pamper Capsule 🧸🍫",
+        title: "Main Tumhara Sukoon Hoon, Saizzu 🤗",
         message:
-          "Hey my strong girl, I know around the 15th things can feel heavy, exhausting, and overwhelming. Today is strictly a zero-stress, maximum-pampering day for you. Rest up, stay cozy, and let me take care of your cravings—warm Brown Gulab Jamun, Soanpapdi, or whatever comforts you most is just one tap away! ❤️",
-        pamperTreat: "Warm Brown Gulab Jamun + Extra Comfort & Cuddles 🍮🤗",
+          "Aaj tumhara mushkil waqt hai, par yaad rakhna tum akeli nahi ho—main har dard aur har thakan mein tumhara sukoon ban kar saath hoon. Bas aaram karo meri jaan, sab theek ho jayega. ❤️",
+        pamperTreat: "Warm Brown Gulab Jamun 🍮 + Extra Long Hugs 🤗",
       },
       {
-        title: "Gentle Reminder: Take It Easy Today, Jaan 🌸",
+        title: "Teri Har Takleef Mere Hisse Mein Aa Jaye 🌸",
         message:
-          "You don't have to carry everything on your shoulders today. Drink some warm water, curl up in your blanket, and let me spoil you a little. Whenever you feel low or tired, just tap below and tell me what will make you smile right now! 💖",
-        pamperTreat: "Soanpapdi + Ice Cream + Unlimited Patience & Love 📦🍦",
+          "Teri har takleef mere hisse mein aa jaye, bas teri aankhon mein kabhi nami na aaye. Aaj sirf aaram karo, Jaan. Blanket mein lapet jao aur rest lo, main hamesha tumhare paas hoon. ❤️",
+        pamperTreat: "Soanpapdi 📦 + Dark & Milk Chocolates 🍫",
       },
       {
-        title: "Special Care Package for My Favorite Person 💌",
+        title: "Nakhre Bhi Uthaunga, Pyaar Bhi Lutaunga 🍨",
         message:
-          "It's the 15th—which means this capsule unlocked just to remind you how deeply loved and cared for you are. Be gentle with yourself today, Rooh-E-Mann. Tell me what you're craving and consider it done! ✨",
-        pamperTreat: "Chicken Biryani / Favorite Comfort Food Delivered 🍗❤️",
+          "Gussa bhi karo, nakhre bhi uthaunga, aaj ki har thakan ko apne pyaar se mitaunga. Batao aaj kya khana hai meri jaan ko? Jo bologe abhi order hoga! 🍮🍦",
+        pamperTreat: "Ice Cream Tub 🍦 + Chicken Biryani 🍗",
+      },
+      {
+        title: "Tumhari Muskurahat Hi Meri Taqat Hai 💖",
+        message:
+          "Tumhari muskurahat hi meri taqat hai; aaj ke din khud ko bilkul mat thakana, bas mujhe hukum do aur main har cheez hazir karunga. Tum meri rani ho, Babu. ✨",
+        pamperTreat: "Panipuri & Chaat 🥟 + Warm Cuddles 💕",
+      },
+      {
+        title: "Mera Haath Tumhare Haath Mein Hai 🌙",
+        message:
+          "Jab bhi dard ya bechaini mehsoos ho, aankhein band karke mehsoos karna ki mera haath tumhare haath mein hai. Door hain par meri saari duayein aur pyaar tumhare saath hai. 🕊️",
+        pamperTreat: "Hot Chocolate & Sweet Rest ☕🍫",
+      },
+      {
+        title: "Sirf Tumhara Khayal Aur Beshumaar Pyaar ✨",
+        message:
+          "Aaj koi kaam nahi, koi tension nahi—sirf tumhara khayal, tumhari pasand ki mithai, aur mera beshumaar pyaar. Khud ko pampered mehsoos karwana mera farz hai! 💖",
+        pamperTreat: "Favorite Sweet Treats + Unlimited Phone Pamper Call 📞🍰",
       },
     ],
     sundayMessages: [
-      "Happy Sunday, Saizzu! Today is all about relaxing and receiving endless love. Tell me, which craving are we fulfilling today—Chicken Biryani or Brown Gulab Jamun? 😉",
-      "Sunday Reminder: No matter how busy the entire week gets, my real peace always begins the moment I talk to you. ❤️",
-      "It's Sunday! The Time Capsule has unlocked—and today's reward is an unscheduled long walk and ice cream together! 🍦",
+      "Sunday ki dhoop bhi tabhi khoobsurat lagti hai jab khayalon mein sirf tumhara chehra ho. Tum meri har chhutti ka sabse haseen sukoon ho. ☀️❤️",
+      "Hafte bhar ki saari thakan ek pal mein utar jaati hai, jab Sunday ko teri ek pyaari si muskurahat nazar aati hai. ✨",
+      "Mera har Sunday tabhi mukammal hota hai jab main tumhe yeh ehsaas dila sakoon ki tum mere liye kitni khaas ho, Babu. 💖",
+      "Kaash har Sunday hum dono ka waqt thehar jaaye, bas tum saamne baithi raho aur meri poori zindagi guzar jaaye. 🌹",
+      "Sunday ki subah aur tera khayal, dono mil kar mere dil ko bechain bhi karte hain aur sukoon bhi dete hain. ☀️💫",
+      "Na koi fikar, na koi shor—Sunday ko bas dil karta hai ki poora din sirf tumhari pyaari baatein sunta rahoon. 🕊️❤️",
+      "Log chhutti dhoondhte hain aaram ke liye, aur main Sunday dhoondhta hoon tum par beinteha pyaar lutane ke liye. 🥰✨",
+      "Mera sabse favourite din Sunday hai kyunki is din tumhara waqt sirf mera hota hai aur mera dil sirf tumhara. 💖",
     ],
 
     // ── Smart Love Card Deck (non-repeating, shuffled) ──────────
@@ -602,6 +625,84 @@ const DATA = {
     ],
     urgencies: ["Right Now 🚨", "This Evening 🌇", "This Coming Sunday ✨"],
   },
+
+  // ── Two-City Distance & Live Weather Bridge ───────────────
+  distanceBridge: {
+    mudassirCity: { name: "Bengaluru", lat: 12.9552187, lon: 77.5832303 },
+    saizzuCity: { name: "Ranchi", lat: 23.363419, lon: 85.323635 },
+    sweetCaption:
+      "Miles apart on the map, zero millimeters apart in my heart ❤️",
+  },
+
+  // ── Compliment & Shayari Slot Machine ──────────────────────
+  slotMachineData: {
+    reel1: ["You are my...", "Forever my...", "My sweetest...", "Always my..."],
+    reel2: [
+      "Rooh-E-Mann ✨",
+      "Cutest Angry Bird 😤",
+      "Sukoon & Peace 🕊️",
+      "Jaan & Babu ❤️",
+      "Favorite Habit 💫",
+    ],
+    reel3: [
+      "Today & Always 🌹",
+      "Beyond Every Mile 🌙",
+      "In Every Lifetime 💖",
+      "My Happiest Place 🏡",
+    ],
+    shayaris: [
+      "Door reh kar bhi har pal tere paas rehta hoon, main apni har saans mein tera ehsaas rakhta hoon. ❤️",
+      "Teri ek muskurahat se mera poora din sanwar jaata hai, tu saamne ho toh har gham bikhar jaata hai. ✨",
+      "Na chaand ki chahat, na sitaron ki farmaish, har janam mein tu mile bas yahi hai meri khwahish. 🌙",
+      "Gussa teri naak par aur pyaar teri aankhon mein rehta hai, mera dil toh bas teri hi baaton mein rehta hai. 💖",
+      "Tum meri rooh ka hissa ban chuki ho Saizzu, ab toh saansein bhi tumhari ijazat se chalti hain. 🌹",
+      "Miloge jab gale se toh sab dard bhool jaunga, main apne saare armaan teri haseen baahon mein lutaunga. 🤗",
+    ],
+  },
+
+  // ── Secret Constellation & Hidden Love Notes ───────────────
+  easterEggSecrets: [
+    {
+      id: "egg-1",
+      title: "Secret #1: Unlimited Late-Night Call Pass 📞",
+      reward:
+        "Redeemable anytime—even at 2 AM when you can't sleep or just want to hear my voice!",
+      whatsappText:
+        "Hey Mudassir! I found Secret #1 🌙 — Claiming my Unlimited Late-Night Call Pass right now!",
+    },
+    {
+      id: "egg-2",
+      title: "Secret #2: Dedicated Love Letter On Demand ✍️",
+      reward:
+        "I will write you a brand-new, handwritten-style Urdu & English love letter just about you!",
+      whatsappText:
+        "Hey Mudassir! I found Secret #2 ✨ — You owe me a brand-new dedicated love letter!",
+    },
+    {
+      id: "egg-3",
+      title: "Secret #3: College-Gate Nostalgia Date 🥟🍦",
+      reward:
+        "A full recreation of our first unofficial date—panipuri, ice cream, and an unhurried walk together!",
+      whatsappText:
+        "Hey Mudassir! I found Secret #3 💖 — Claiming our Panipuri, Ice Cream & Long Walk Date!",
+    },
+    {
+      id: "egg-4",
+      title: "Secret #4: 100% Argument-Win Crown 👑",
+      reward:
+        "Use this golden pass during any silly fight and I instantly surrender with zero excuses!",
+      whatsappText:
+        "Hey Mudassir! I found Secret #4 👑 — Saving my 100% Argument-Win Crown for future use!",
+    },
+    {
+      id: "egg-5",
+      title: "Secret #5: Personal Voice-Note Song Dedication 🎶",
+      reward:
+        "Tell me any song and I will sing/record a personal voice note dedicated only to you!",
+      whatsappText:
+        "Hey Mudassir! I found Secret #5 🎶 — You have to record a song voice note for me!",
+    },
+  ],
 };
 
 export default DATA;

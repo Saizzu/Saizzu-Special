@@ -12,6 +12,7 @@ import RelationshipTimer from './components/RelationshipTimer';
 import ChatStats from './components/ChatStats';
 import MemoryTrivia from './components/MemoryTrivia';
 import FlowerBurst from './components/FlowerBurst';
+import RoseGarden from './components/RoseGarden';
 import ReasonsList from './components/ReasonsList';
 import SpinWheel from './components/SpinWheel';
 import WishOrderBox from './components/WishOrderBox';
@@ -20,6 +21,10 @@ import MusicPlayer from './components/MusicPlayer';
 import PhotoCarousel from './components/PhotoCarousel';
 import MoonPhase from './components/MoonPhase';
 import TimeCapsule from './components/TimeCapsule';
+import DistanceBridge from './components/DistanceBridge';
+import ShayariSlotMachine from './components/ShayariSlotMachine';
+import CatchHeartGame from './components/CatchHeartGame';
+import EasterEggHunt, { EasterEggTracker } from './components/EasterEggHunt';
 import ClosingNote from './components/ClosingNote';
 import PasswordGate from './components/PasswordGate';
 import DATA from './data';
@@ -145,6 +150,9 @@ export default function App() {
       {/* Ambient background particles & starry midnight effects */}
       <BackgroundEffects darkMode={darkMode} />
 
+      {/* Global Easter Egg Secret Hunt (5 Subtle Hidden Stars) */}
+      <EasterEggHunt />
+
       <div className="relative z-10">
 
       {/* Floating Header Pill */}
@@ -199,6 +207,9 @@ export default function App() {
       {/* 5. Live Relationship Timer */}
       <RelationshipTimer />
 
+      {/* 5B. Two-City Live Distance & Weather Bridge */}
+      <DistanceBridge />
+
       {/* 6. Our Story in Numbers (Spotify Wrapped Chat Stats) */}
       <ChatStats />
 
@@ -208,6 +219,12 @@ export default function App() {
       {/* 8. Spontaneous Flowers / Love Burst Button */}
       <FlowerBurst />
 
+      {/* 8B. Interactive Blooming Rose Garden (A Garden That Never Fades) */}
+      <RoseGarden />
+
+      {/* 8C. Compliment & Shayari Slot Machine */}
+      <ShayariSlotMachine />
+
       {/* 9. Reasons I Love You */}
       <ReasonsList />
 
@@ -216,6 +233,9 @@ export default function App() {
 
       {/* 11. Wish Order Menu (Directly after SpinWheel) */}
       <WishOrderBox />
+
+      {/* 11B. Catch My Heart 30-Second Mini Arcade Game */}
+      <CatchHeartGame />
 
       {/* 12. Love Compatibility Meter */}
       <CompatibilityMeter />
@@ -234,6 +254,9 @@ export default function App() {
 
       
       
+
+      {/* Secret Constellation Hunt Tracker Badge */}
+      <EasterEggTracker />
 
       {/* 17. Closing Note & Signature */}
       <ClosingNote />

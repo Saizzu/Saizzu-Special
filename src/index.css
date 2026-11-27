@@ -398,3 +398,9 @@ html.lenis body {
   -webkit-text-fill-color: transparent;
   animation: text-shimmer-flow 3.5s linear infinite;
 }
+
+/* ── Noto Nastaliq Urdu Calligraphy Styling ── */
+.font-urdu {
+  font-family: 'Noto Nastaliq Urdu', serif;
+  line-height: 2.3;
+}

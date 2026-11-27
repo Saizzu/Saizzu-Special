@@ -30,7 +30,7 @@ function getNextUnlockCandidate(now) {
   nextSunday.setHours(0, 0, 0, 0);
   candidates.push({
     targetDate: nextSunday,
-    label: 'Sunday Surprise ✨',
+    label: 'Sunday Special Capsule ✨',
   });
 
   // 2. Next 15th of the month at 00:00:00
@@ -44,27 +44,17 @@ function getNextUnlockCandidate(now) {
   next15th.setHours(0, 0, 0, 0);
   candidates.push({
     targetDate: next15th,
-    label: 'Monthly 15th Pamper Capsule 🧸',
+    label: 'Monthly 15th Care & Pamper Capsule 🧸',
   });
 
-  // 3. Next September 17 at 00:00:00 (month index 8)
-  const nextSept17 = new Date(now.getFullYear(), 8, 17, 0, 0, 0);
-  if (now > nextSept17) {
-    nextSept17.setFullYear(now.getFullYear() + 1);
-  }
-  candidates.push({
-    targetDate: nextSept17,
-    label: '17th September Milestone ✨',
-  });
-
-  // 4. Next November 15 at 00:00:00 (month index 10)
+  // 3. Next November 15 at 00:00:00 (month index 10)
   const nextNov15 = new Date(now.getFullYear(), 10, 15, 0, 0, 0);
   if (now > nextNov15) {
     nextNov15.setFullYear(now.getFullYear() + 1);
   }
   candidates.push({
     targetDate: nextNov15,
-    label: '15th November Special 💖',
+    label: '15th November Sacred Milestone 💖',
   });
 
   candidates.sort((a, b) => a.targetDate - b.targetDate);
@@ -85,6 +75,7 @@ export default function TimeCapsule() {
   const [now, setNow] = useState(new Date());
   const [overrideKey, setOverrideKey] = useState(false);
   const [previewMode, setPreviewMode] = useState('pamper'); // 'milestone' | 'pamper' | 'sunday'
+  const [milestoneQuoteIndex, setMilestoneQuoteIndex] = useState(0);
 
   // Interactive treat selection state
   const [selectedTreats, setSelectedTreats] = useState(['Warm Brown Gulab Jamun 🍮']);
@@ -135,6 +126,34 @@ export default function TimeCapsule() {
     if (hugComplete) return;
     hugStartTimeRef.current = Date.now();
 
+    // ── Pre-Warm & Pre-Buffer (t = 0s) ──
+    // 1. Pre-warm HTML5 audio silently
+    if (hugAudioRef.current) {
+      hugAudioRef.current.currentTime = hugSong?.startTime || 30;
+      hugAudioRef.current.muted = true;
+      hugAudioRef.current.play().catch(() => {
+        // Fallback to YouTube
+      });
+    }
+
+    // 2. Pre-warm hidden YouTube player silently
+    if (youtubeIframeRef.current && youtubeIframeRef.current.contentWindow) {
+      try {
+        youtubeIframeRef.current.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func: 'seekTo', args: [hugSong?.startTime || 30, true] }),
+          '*'
+        );
+        youtubeIframeRef.current.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func: 'mute', args: '' }),
+          '*'
+        );
+        youtubeIframeRef.current.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func: 'playVideo', args: '' }),
+          '*'
+        );
+      } catch (err) {}
+    }
+
     const updateProgress = () => {
       if (!hugStartTimeRef.current) return;
       const elapsed = Date.now() - hugStartTimeRef.current;
@@ -145,6 +164,33 @@ export default function TimeCapsule() {
         hugStartTimeRef.current = null;
         setHugComplete(true);
         setIsHugSongPlaying(true);
+
+        // ── Instant Unmute & Play at t = 3.0s (0ms delay) ──
+        if (hugAudioRef.current) {
+          hugAudioRef.current.muted = false;
+          hugAudioRef.current.volume = 0.9;
+          hugAudioRef.current.play().catch(() => {
+            setUseAudioFallback(true);
+          });
+        }
+
+        if (youtubeIframeRef.current && youtubeIframeRef.current.contentWindow) {
+          try {
+            youtubeIframeRef.current.contentWindow.postMessage(
+              JSON.stringify({ event: 'command', func: 'unMute', args: '' }),
+              '*'
+            );
+            youtubeIframeRef.current.contentWindow.postMessage(
+              JSON.stringify({ event: 'command', func: 'setVolume', args: [90] }),
+              '*'
+            );
+            youtubeIframeRef.current.contentWindow.postMessage(
+              JSON.stringify({ event: 'command', func: 'playVideo', args: '' }),
+              '*'
+            );
+          } catch (err) {}
+        }
+
         confetti({
           particleCount: 90,
           spread: 95,
@@ -157,15 +203,16 @@ export default function TimeCapsule() {
     };
 
     hugAnimFrameRef.current = requestAnimationFrame(updateProgress);
-  }, [hugComplete]);
+  }, [hugComplete, hugSong]);
 
   // ── Toggle Hug Audio (Play / Pause via photo tap) ────────────
   const toggleHugAudio = useCallback(() => {
     setIsHugSongPlaying((prev) => {
       const nextState = !prev;
       // HTML5 audio playback control
-      if (hugAudioRef.current && !useAudioFallback) {
+      if (hugAudioRef.current) {
         if (nextState) {
+          hugAudioRef.current.muted = false;
           hugAudioRef.current.play().catch(() => setUseAudioFallback(true));
         } else {
           hugAudioRef.current.pause();
@@ -175,6 +222,12 @@ export default function TimeCapsule() {
       if (youtubeIframeRef.current && youtubeIframeRef.current.contentWindow) {
         const cmd = nextState ? 'playVideo' : 'pauseVideo';
         try {
+          if (nextState) {
+            youtubeIframeRef.current.contentWindow.postMessage(
+              JSON.stringify({ event: 'command', func: 'unMute', args: '' }),
+              '*'
+            );
+          }
           youtubeIframeRef.current.contentWindow.postMessage(
             JSON.stringify({ event: 'command', func: cmd, args: '' }),
             '*'
@@ -183,41 +236,7 @@ export default function TimeCapsule() {
       }
       return nextState;
     });
-  }, [useAudioFallback]);
-
-  // ── Auto-play Hug Song from 0:32 when Hug Unlocks ─────────────
-  useEffect(() => {
-    if (hugComplete && hugSong) {
-      setIsHugSongPlaying(true);
-      if (hugSong.mp3Url && hugAudioRef.current) {
-        hugAudioRef.current.currentTime = hugSong.startTime || 32;
-        const playPromise = hugAudioRef.current.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(() => {
-            // If local MP3 file not found or browser blocks audio, fall back to YouTube audio
-            setUseAudioFallback(true);
-          });
-        }
-      } else if (hugSong.youtubeId) {
-        setUseAudioFallback(true);
-      }
-    } else {
-      if (hugAudioRef.current) {
-        hugAudioRef.current.pause();
-        hugAudioRef.current.currentTime = hugSong?.startTime || 32;
-      }
-      if (youtubeIframeRef.current && youtubeIframeRef.current.contentWindow) {
-        try {
-          youtubeIframeRef.current.contentWindow.postMessage(
-            JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }),
-            '*'
-          );
-        } catch (e) {}
-      }
-      setIsHugSongPlaying(false);
-      setUseAudioFallback(false);
-    }
-  }, [hugComplete]);
+  }, []);
 
   const cancelHug = useCallback(() => {
     if (hugAnimFrameRef.current) {
@@ -227,8 +246,26 @@ export default function TimeCapsule() {
     hugStartTimeRef.current = null;
     if (!hugComplete) {
       setHugProgress(0);
+      // Cancelled before 3s -> stop pre-warmed audio and reset seek to 30
+      if (hugAudioRef.current) {
+        hugAudioRef.current.pause();
+        hugAudioRef.current.currentTime = hugSong?.startTime || 30;
+        hugAudioRef.current.muted = false;
+      }
+      if (youtubeIframeRef.current && youtubeIframeRef.current.contentWindow) {
+        try {
+          youtubeIframeRef.current.contentWindow.postMessage(
+            JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }),
+            '*'
+          );
+          youtubeIframeRef.current.contentWindow.postMessage(
+            JSON.stringify({ event: 'command', func: 'seekTo', args: [hugSong?.startTime || 30, true] }),
+            '*'
+          );
+        } catch (err) {}
+      }
     }
-  }, [hugComplete]);
+  }, [hugComplete, hugSong]);
 
   useEffect(() => {
     return () => {
@@ -273,13 +310,10 @@ export default function TimeCapsule() {
   const date = now.getDate();
   const day = now.getDay(); // 0 = Sunday
 
-  // Priority 1 — Milestone Special Dates: Sept 17 or Nov 15
-  const isSept17 = month === 8 && date === 17;
+  // Priority 1 — November 15 Milestone Special Date (Highest Priority)
   const isNov15 = month === 10 && date === 15;
-  const isMilestone = isSept17 || isNov15;
-  const matchedMilestone = specialDates.find((d) =>
-    isSept17 ? d.month === 9 && d.day === 17 : isNov15 ? d.month === 11 && d.day === 15 : false
-  );
+  const isMilestone = isNov15;
+  const matchedMilestone = specialDates.find((d) => d.month === 11 && d.day === 15) || specialDates[0];
 
   // Priority 2 — Monthly 15th Comfort & Pamper Day (if not Nov 15 milestone)
   const isMonthly15th = date === 15 && !isNov15;
@@ -296,6 +330,73 @@ export default function TimeCapsule() {
   // Determine active unlock state
   const isUnlockedNaturally = isMilestone || isMonthly15th || isSunday;
   const isUnlocked = isUnlockedNaturally || overrideKey;
+
+  // Active occasion identifier
+  const activeOccasion = (isMilestone || (overrideKey && previewMode === 'milestone'))
+    ? 'nov15'
+    : (isMonthly15th || (overrideKey && previewMode === 'pamper'))
+    ? 'monthly15'
+    : 'sunday';
+
+  // Live Urdu Shayari Fetcher State
+  const [liveShayari, setLiveShayari] = useState(null);
+  const [isLoadingShayari, setIsLoadingShayari] = useState(false);
+  const [shayariSource, setShayariSource] = useState('');
+
+  const fetchFreshShayari = useCallback(async () => {
+    setIsLoadingShayari(true);
+    try {
+      const res = await fetch(`/api/urdu-shayari?occasion=${activeOccasion}&seed=${Date.now()}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.shayaris && data.shayaris.length > 0) {
+          let seenIds = [];
+          try {
+            seenIds = JSON.parse(localStorage.getItem('saizzu_seen_capsule_ids') || '[]');
+          } catch {}
+
+          let unseen = data.shayaris.filter((s) => !seenIds.includes(s.id));
+          if (unseen.length === 0) {
+            seenIds = [];
+            unseen = data.shayaris;
+          }
+
+          const picked = unseen[Math.floor(Math.random() * unseen.length)];
+          seenIds.push(picked.id);
+          localStorage.setItem('saizzu_seen_capsule_ids', JSON.stringify(seenIds.slice(-30)));
+
+          setLiveShayari(picked);
+          setShayariSource(data.source);
+          setIsLoadingShayari(false);
+          return;
+        }
+      }
+    } catch (e) {
+      // offline / local fallback
+    }
+
+    // Curated fallback
+    const fallbackText =
+      activeOccasion === 'nov15'
+        ? (matchedMilestone?.quotes?.[0] || matchedMilestone?.message || 'ہزاروں چہروں میں اک تم ہی پر دل آ گیا ہے\nپندرھویں نومبر نے میری دنیا کو سجا دیا ہے')
+        : activeOccasion === 'monthly15'
+        ? (matchedPamper?.message || 'تیری ہر اک تھکن مری باہوں میں ڈھل جائے\nدعا ہے مری کہ ترے لبوں پر ہنسی کھل جائے')
+        : (matchedSunday || 'اتوار کی دھوپ بھی تجھ سے ہی حسیں لگتی ہے\nتیری مسکان مری روح کو چین بخشتی ہے');
+
+    setLiveShayari({
+      id: `fallback-${Date.now()}`,
+      urduText: fallbackText,
+      poet: 'مدثر (برائے سائضو)'
+    });
+    setShayariSource('curated_nastaliq_vault');
+    setIsLoadingShayari(false);
+  }, [activeOccasion, matchedMilestone, matchedPamper, matchedSunday]);
+
+  useEffect(() => {
+    if (isUnlocked) {
+      fetchFreshShayari();
+    }
+  }, [isUnlocked, activeOccasion, fetchFreshShayari]);
 
   // Countdown to next unlock
   const nextUnlock = getNextUnlockCandidate(now);
@@ -435,10 +536,10 @@ export default function TimeCapsule() {
               <div className="flex items-center justify-between mb-4">
                 <span className="inline-block px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30 font-bold">
                   {isMilestone || (overrideKey && previewMode === 'milestone')
-                    ? 'PRIORITY 1 • MILESTONE UNLOCKED'
+                    ? 'PRIORITY 1 • SPECIAL MILESTONE'
                     : isMonthly15th || (overrideKey && previewMode === 'pamper')
-                    ? 'PRIORITY 2 • 15TH PAMPER DAY'
-                    : 'PRIORITY 3 • SUNDAY VAULT'}
+                    ? 'PRIORITY 2 • 15TH CARE & PAMPER DAY'
+                    : 'PRIORITY 3 • SUNDAY SURPRISE'}
                 </span>
                 <span className="text-2xl animate-bounce">
                   {isMilestone || (overrideKey && previewMode === 'milestone')
@@ -449,43 +550,61 @@ export default function TimeCapsule() {
                 </span>
               </div>
 
-              {/* Priority 1 Message */}
-              {(isMilestone || (overrideKey && previewMode === 'milestone')) && (
-                <div>
-                  <h3 className="font-display text-xl sm:text-2xl font-bold text-white dark:text-gradient-gold mb-3">
-                    {matchedMilestone ? matchedMilestone.title : specialDates[0]?.title || 'Milestone Special'}
-                  </h3>
-                  <p className="font-hand text-xl text-white/95 dark:text-warm-100 leading-relaxed mb-4">
-                    "{matchedMilestone ? matchedMilestone.message : specialDates[0]?.message}"
-                  </p>
-                </div>
-              )}
+              {/* English Occasion Header */}
+              <div className="mb-4">
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-white dark:text-gradient-gold mb-1">
+                  {isMilestone || (overrideKey && previewMode === 'milestone')
+                    ? 'November 15 — Our Most Special Milestone 💖'
+                    : isMonthly15th || (overrideKey && previewMode === 'pamper')
+                    ? 'Monthly 15th Care & Pamper Day 🧸'
+                    : 'Sunday Special Surprise 🌸'}
+                </h3>
+                <p className="font-hand text-sm sm:text-base text-rose-200">
+                  {isMilestone || (overrideKey && previewMode === 'milestone')
+                    ? 'Celebrating our sacred date with timeless love and deep devotion.'
+                    : isMonthly15th || (overrideKey && previewMode === 'pamper')
+                    ? 'A day dedicated purely to resting, soothing comfort, and your favorite treats.'
+                    : 'Relaxing under the Sunday sky with sweet memories and endless love.'}
+                </p>
+              </div>
 
-              {/* Priority 2 Message */}
-              {(isMonthly15th || (overrideKey && previewMode === 'pamper')) && (
-                <div>
-                  <h3 className="font-display text-xl sm:text-2xl font-bold text-white dark:text-rose-300 mb-3">
-                    {matchedPamper?.title || 'Your Monthly Comfort & Pamper Capsule 🧸🍫'}
-                  </h3>
-                  <p className="font-hand text-lg sm:text-xl text-white/95 dark:text-warm-100 leading-relaxed mb-4">
-                    "{matchedPamper?.message}"
-                  </p>
+              {/* Glowing Urdu Nastaliq Calligraphy Card */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-slate-950/75 dark:bg-slate-950/85 border border-amber-300/35 shadow-inner mb-5 text-center relative overflow-hidden">
+                <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                  <span className="text-[11px] font-mono text-amber-300 bg-amber-400/15 px-2.5 py-0.5 rounded-full border border-amber-300/30 flex items-center gap-1">
+                    <span className="animate-pulse">✨</span>
+                    <span>
+                      {shayariSource === 'live_rekhta_urdupoint'
+                        ? 'Live from Rekhta / UrduPoint ✨'
+                        : 'Curated Nastaliq Couplet 📜'}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={fetchFreshShayari}
+                    disabled={isLoadingShayari}
+                    className="text-[11px] font-mono text-rose-200 hover:text-white bg-rose-600/30 hover:bg-rose-600/50 border border-rose-300/30 px-3 py-1 rounded-full transition-all active:scale-95 flex items-center gap-1 shadow-sm"
+                  >
+                    <span className={isLoadingShayari ? 'animate-spin' : ''}>🔄</span>
+                    <span>{isLoadingShayari ? 'Drawing...' : 'Draw Another Surprise ✨'}</span>
+                  </button>
                 </div>
-              )}
 
-              {/* Priority 3 Message */}
-              {(isSunday || (overrideKey && previewMode === 'sunday')) &&
-                !isMilestone &&
-                !isMonthly15th && (
-                  <div>
-                    <h3 className="font-display text-xl sm:text-2xl font-bold text-white dark:text-amber-300 mb-3">
-                      Happy Sunday, Saizzu! 🌸
-                    </h3>
-                    <p className="font-hand text-xl text-white/95 dark:text-warm-100 leading-relaxed mb-4">
-                      "{matchedSunday}"
-                    </p>
-                  </div>
+                <p
+                  dir="rtl"
+                  lang="ur"
+                  className="font-urdu text-xl sm:text-2xl text-amber-100 whitespace-pre-line leading-[2.4] my-2 select-text drop-shadow"
+                >
+                  {liveShayari?.urduText ||
+                    (matchedMilestone?.quotes?.[0] || matchedMilestone?.message)}
+                </p>
+
+                {liveShayari?.poet && (
+                  <span dir="rtl" className="block text-xs font-mono text-rose-200/90 mt-1">
+                    — {liveShayari.poet}
+                  </span>
                 )}
+              </div>
 
               {/* ── Interactive Treat Selector & Custom Input ── */}
               <div className="mt-5 pt-5 border-t border-white/10 text-left">
@@ -570,7 +689,7 @@ export default function TimeCapsule() {
 
               {/* Softly Blurred Preview Text */}
               <p className="font-hand text-base sm:text-lg text-white/40 dark:text-warm-200/40 select-none blur-[4px] pointer-events-none mb-6">
-                "Words fall short when I try to describe how special today is for us... Take good care of yourself today, my strong girl..."
+                "15 November — Woh tareekh jab meri zindagi mein khushiyon ka sabse khoobsurat baab likha gaya... Tum meri har dua ka sabse pyaara jawaab ho..."
               </p>
 
               {/* Live Ticking Countdown Box */}
@@ -596,9 +715,14 @@ export default function TimeCapsule() {
               </div>
 
               {/* Subtle Pill Badge for Next Unlock */}
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/20 border border-white/30 text-xs text-white dark:bg-white/5 dark:border-white/10 dark:text-amber-200">
-                <span>Next unlock:</span>
-                <span className="font-bold text-amber-200 dark:text-amber-300">{nextUnlock.label}</span>
+              <div className="inline-flex flex-col sm:flex-row items-center gap-1.5 sm:gap-2 px-4 py-2 rounded-2xl bg-white/20 border border-white/30 text-xs text-white dark:bg-white/5 dark:border-white/10 dark:text-amber-200">
+                <div className="flex items-center gap-1.5">
+                  <span>Next unlock:</span>
+                  <span className="font-bold text-amber-200 dark:text-amber-300">{nextUnlock.label}</span>
+                </div>
+                <span className="text-[11px] text-white/70 dark:text-rose-200/80">
+                  • Unlocks on Sundays, 15th of every month &amp; Nov 15 💖
+                </span>
               </div>
             </div>
           )}
@@ -712,6 +836,31 @@ export default function TimeCapsule() {
 
         {/* ── 3. 3-Second Virtual Hug with Photo Reveal ── */}
         <div className="w-full max-w-xl mb-10">
+          {/* Permanently Mounted Hidden Audio & YouTube Embed for Instant Zero-Delay Playback */}
+          {hugSong?.mp3Url && (
+            <audio
+              ref={hugAudioRef}
+              src={hugSong.mp3Url}
+              preload="auto"
+              onError={() => setUseAudioFallback(true)}
+            />
+          )}
+
+          {hugSong?.youtubeId && (
+            <iframe
+              ref={youtubeIframeRef}
+              width="0"
+              height="0"
+              src={`https://www.youtube.com/embed/${hugSong.youtubeId}?enablejsapi=1&start=${hugSong.startTime || 30}&controls=0`}
+              title="Background Hug Audio"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              className="hidden w-0 h-0 pointer-events-none opacity-0 absolute"
+              style={{ position: 'absolute', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' }}
+              tabIndex="-1"
+              aria-hidden="true"
+            />
+          )}
+
           <div className="flex items-center justify-between mb-3 px-1">
             <span className="text-xs font-mono uppercase tracking-wider text-amber-200 dark:text-amber-300 font-bold flex items-center gap-1.5">
               <span>🤗</span>
@@ -831,33 +980,6 @@ export default function TimeCapsule() {
                   </span>
                 </div>
 
-                {/* 1. Completely Hidden Background Playback */}
-                {/* Native HTML5 Audio */}
-                {hugSong?.mp3Url && (
-                  <audio
-                    ref={hugAudioRef}
-                    src={hugSong.mp3Url}
-                    preload="auto"
-                    onError={() => setUseAudioFallback(true)}
-                  />
-                )}
-
-                {/* Strictly Invisible YouTube Embed Fallback (IFrame Player API enabled) */}
-                {useAudioFallback && hugSong?.youtubeId && (
-                  <iframe
-                    ref={youtubeIframeRef}
-                    width="0"
-                    height="0"
-                    src={`https://www.youtube.com/embed/${hugSong.youtubeId}?autoplay=1&enablejsapi=1&start=${hugSong.startTime || 32}&controls=0`}
-                    title="Background Hug Audio"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    className="hidden w-0 h-0 pointer-events-none opacity-0 absolute"
-                    style={{ position: 'absolute', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' }}
-                    tabIndex="-1"
-                    aria-hidden="true"
-                  />
-                )}
-
                 {/* 2. Interactive Revealed Hug Image - Tap to Pause & Play */}
                 <div
                   onClick={toggleHugAudio}
@@ -908,12 +1030,17 @@ export default function TimeCapsule() {
                     setIsHugSongPlaying(false);
                     if (hugAudioRef.current) {
                       hugAudioRef.current.pause();
-                      hugAudioRef.current.currentTime = hugSong?.startTime || 32;
+                      hugAudioRef.current.currentTime = hugSong?.startTime || 30;
+                      hugAudioRef.current.muted = true;
                     }
                     if (youtubeIframeRef.current && youtubeIframeRef.current.contentWindow) {
                       try {
                         youtubeIframeRef.current.contentWindow.postMessage(
                           JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }),
+                          '*'
+                        );
+                        youtubeIframeRef.current.contentWindow.postMessage(
+                          JSON.stringify({ event: 'command', func: 'seekTo', args: [hugSong?.startTime || 30, true] }),
                           '*'
                         );
                       } catch (e) {}
