@@ -38,7 +38,7 @@ export function EasterEggTracker() {
 
   const claimOnWhatsApp = (secret) => {
     const text = secret.whatsappText || `Hey Mudassir! ❤️ I found ${secret.title} on our page and I'm claiming it right now! ✨`;
-    window.open(`https://wa.me/${DATA.whatsappNumber}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    window.open(`https://api.whatsapp.com/send?phone=${DATA.whatsappNumber}&text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   const resetHunt = () => {
@@ -225,7 +225,7 @@ export default function EasterEggHunt() {
 
   const claimOnWhatsApp = (secret) => {
     const text = secret.whatsappText || `Hey Mudassir! ❤️ I found ${secret.title} on our page and I'm claiming it right now! ✨`;
-    window.open(`https://wa.me/${DATA.whatsappNumber}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    window.open(`https://api.whatsapp.com/send?phone=${DATA.whatsappNumber}&text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   // 5 distinct scrollable page positions: Hero, DistanceBridge, RoseGarden, MusicPlayer, TimeCapsule

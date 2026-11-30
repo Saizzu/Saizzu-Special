@@ -32,7 +32,7 @@ export default function WishOrderBox() {
     }
     message += `\nOrder is placed, now hurry up and fulfill it, Jaan! 😘💕`;
 
-    const url = `https://wa.me/${DATA.whatsappNumber}?text=${encodeURIComponent(message)}`;
+    const url = `https://api.whatsapp.com/send?phone=${DATA.whatsappNumber}&text=${encodeURIComponent(message)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 

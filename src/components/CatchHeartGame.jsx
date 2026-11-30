@@ -189,7 +189,7 @@ export default function CatchHeartGame() {
 
   const claimScoreOnWhatsApp = () => {
     const text = `Hey Mudassir! ❤️ I played "Catch My Heart" on our love page and scored *${score} points*! (High Score: ${highScore} pts) 🏆 Claiming my victory treat right now! 🍮🍫✨`;
-    window.open(`https://wa.me/${DATA.whatsappNumber}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    window.open(`https://api.whatsapp.com/send?phone=${DATA.whatsappNumber}&text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (

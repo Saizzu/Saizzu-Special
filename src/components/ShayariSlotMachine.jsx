@@ -81,7 +81,7 @@ export default function ShayariSlotMachine() {
 
   const shareOnWhatsApp = () => {
     const text = `Hey Mudassir! ❤️ I spun our Compliment & Shayari Machine:\n\n🎰 *Combo:* "${reel1} ${reel2} — ${reel3}"\n\n📜 *Shayari for You:*\n"${activeShayari}"\n\nAlways your Saizzu! 💖`;
-    window.open(`https://wa.me/${DATA.whatsappNumber}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    window.open(`https://api.whatsapp.com/send?phone=${DATA.whatsappNumber}&text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (

@@ -404,3 +404,31 @@ html.lenis body {
   font-family: 'Noto Nastaliq Urdu', serif;
   line-height: 2.3;
 }
+
+/* ── Angry Bird Mood Slider (emoji thumb overlay) ── */
+.mood-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: grab;
+  margin: 0;
+}
+.mood-range:active { cursor: grabbing; }
+.mood-range::-webkit-slider-runnable-track { background: transparent; height: 100%; }
+.mood-range::-moz-range-track { background: transparent; }
+.mood-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: transparent;
+  border: none;
+}
+.mood-range::-moz-range-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: transparent;
+  border: none;
+}
+.mood-range:focus-visible { outline: 2px solid #fde047; outline-offset: 4px; border-radius: 9999px; }

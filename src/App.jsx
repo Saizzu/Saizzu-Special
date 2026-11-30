@@ -27,6 +27,10 @@ import CatchHeartGame from './components/CatchHeartGame';
 import EasterEggHunt, { EasterEggTracker } from './components/EasterEggHunt';
 import ClosingNote from './components/ClosingNote';
 import PasswordGate from './components/PasswordGate';
+import SkyDoodleCanvas from './components/SkyDoodleCanvas';
+import AngryBirdSlider from './components/AngryBirdSlider';
+import SameMoonTonight from './components/SameMoonTonight';
+import FullMoonBanner from './components/FullMoonBanner';
 import DATA from './data';
 
 export default function App() {
@@ -192,6 +196,9 @@ export default function App() {
         </div>
       </header>
 
+      {/* Full Moon Night Alert */}
+      <FullMoonBanner />
+
       {/* 1. Hero Section */}
       <HeroSection />
 
@@ -210,6 +217,9 @@ export default function App() {
       {/* 5B. Two-City Live Distance & Weather Bridge */}
       <DistanceBridge />
 
+      {/* 5C. Same Moon Tonight Live Sky Card */}
+      <SameMoonTonight />
+
       {/* 6. Our Story in Numbers (Spotify Wrapped Chat Stats) */}
       <ChatStats />
 
@@ -221,6 +231,9 @@ export default function App() {
 
       {/* 8B. Interactive Blooming Rose Garden (A Garden That Never Fades) */}
       <RoseGarden />
+
+      {/* 8B-2. Draw in the Sky Together Doodle Canvas */}
+      <SkyDoodleCanvas />
 
       {/* 8C. Compliment & Shayari Slot Machine */}
       <ShayariSlotMachine />
@@ -236,6 +249,9 @@ export default function App() {
 
       {/* 11B. Catch My Heart 30-Second Mini Arcade Game */}
       <CatchHeartGame />
+
+      {/* 11C. Angry Bird Mood Meter & Emergency Bribe */}
+      <AngryBirdSlider />
 
       {/* 12. Love Compatibility Meter */}
       <CompatibilityMeter />

@@ -703,6 +703,42 @@ const DATA = {
         "Hey Mudassir! I found Secret #5 🎶 — You have to record a song voice note for me!",
     },
   ],
+
+  skyDoodleConfig: {
+    title: "Draw in the Sky Together ✨",
+    subtitle: "Trace a heart, write our initials, or draw anything in the midnight sky and send it straight to me!",
+    brushColors: [
+      { name: "Rose Gold", hex: "#fb7185" },
+      { name: "Starlight Gold", hex: "#fde047" },
+      { name: "Lavender Mist", hex: "#c084fc" },
+      { name: "Pure Moonlight", hex: "#ffffff" },
+    ],
+    stickers: [
+      { name: "Star", emoji: "⭐", glow: "#fde047" },
+      { name: "Heart", emoji: "❤️", glow: "#fb7185" },
+      { name: "Moon", emoji: "🌙", glow: "#fef3c7" },
+    ],
+  },
+
+  angryBirdSliderConfig: {
+    title: "Angry Bird Mood Meter 😤➡️🥰",
+    subtitle: "Slide to show how mad you are right now so I know how many treats I owe you!",
+    levels: [
+      { max: 20, emoji: "🥰", label: "Pure Angel Mode", reaction: "0% gussa! My sweetest Saizzu is all smiles today ✨" },
+      { max: 45, emoji: "🥺", label: "Slightly Pouty", reaction: "Tiny pout detected—sending an instant forehead kiss & warm hug! 🤗" },
+      { max: 70, emoji: "😒", label: "Mini Angry Bird", reaction: "Warning: Cute eyebrows frowning! Deploying emergency Ice Cream & Panipuri! 🍦🥟" },
+      { max: 89, emoji: "😤", label: "Full Angry Bird Mode", reaction: "Red Alert! Cutest Angry Bird is mad—I officially surrender with zero excuses! 🏳️❤️" },
+      { max: 100, emoji: "🌋", label: "Maximum Gussa Overdrive", reaction: "EMERGENCY BRIBE UNLOCKED: Unlimited Brown Gulab Jamun + Soanpapdi + 100% Argument-Win Pass! 🍮👑" },
+    ],
+  },
+
+  sameMoonConfig: {
+    title: "Same Moon Tonight 🌙",
+    city1: "Bengaluru",
+    city2: "Ranchi",
+    urduCouplet: "شہر الگ ہیں، فاصلے ہزار ہیں، مگر آج رات بھی ہم دونوں ایک ہی چاند کے نیچے ہیں۔ 🌙❤️",
+    englishCaption: "1,412 km apart between Bengaluru and Ranchi, yet looking up at the exact same moon tonight.",
+  },
 };
 
 export default DATA;

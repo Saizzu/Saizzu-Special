@@ -439,7 +439,7 @@ export default function TimeCapsule() {
     msg += `Please spoil me today, my love! Can't wait! 🧸🍫😘`;
 
     window.open(
-      `https://wa.me/${DATA.whatsappNumber}?text=${encodeURIComponent(msg)}`,
+      `https://api.whatsapp.com/send?phone=${DATA.whatsappNumber}&text=${encodeURIComponent(msg)}`,
       '_blank',
       'noopener,noreferrer'
     );
