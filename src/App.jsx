@@ -25,6 +25,7 @@ import DistanceBridge from './components/DistanceBridge';
 import ShayariSlotMachine from './components/ShayariSlotMachine';
 import CatchHeartGame from './components/CatchHeartGame';
 import EasterEggHunt, { EasterEggTracker } from './components/EasterEggHunt';
+import ParticleRoseSurprise from './components/ParticleRoseSurprise';
 import ClosingNote from './components/ClosingNote';
 import PasswordGate from './components/PasswordGate';
 import SkyDoodleCanvas from './components/SkyDoodleCanvas';
@@ -273,6 +274,9 @@ export default function App() {
 
       {/* Secret Constellation Hunt Tracker Badge */}
       <EasterEggTracker />
+
+      {/* 16B. Interactive 3D Particle Rose Surprise */}
+      <ParticleRoseSurprise />
 
       {/* 17. Closing Note & Signature */}
       <ClosingNote />

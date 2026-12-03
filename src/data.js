@@ -707,6 +707,8 @@ const DATA = {
   skyDoodleConfig: {
     title: "Draw in the Sky Together ✨",
     subtitle: "Trace a heart, write our initials, or draw anything in the midnight sky and send it straight to me!",
+    defaultCaption: "Drawn by Saizzu ✨",
+    signature: "Saizzu ♥ Mudassir ✨",
     brushColors: [
       { name: "Rose Gold", hex: "#fb7185" },
       { name: "Starlight Gold", hex: "#fde047" },
@@ -738,6 +740,18 @@ const DATA = {
     city2: "Ranchi",
     urduCouplet: "شہر الگ ہیں، فاصلے ہزار ہیں، مگر آج رات بھی ہم دونوں ایک ہی چاند کے نیچے ہیں۔ 🌙❤️",
     englishCaption: "1,412 km apart between Bengaluru and Ranchi, yet looking up at the exact same moon tonight.",
+  },
+
+  particleRoseConfig: {
+    badge: "✨ A Little Magic Just For You",
+    sealedTitle: "Surprise For You, Saizzu 🌹",
+    sealedSubtitle: "Tap below to watch thousands of glowing particles come together just for you...",
+    ctaLabel: "Tap to Open Your Surprise ✨",
+    dedicationHeading: "Even made of stardust, every particle leads back to you ❤️",
+    dedicationMessage:
+      "Just like thousands of tiny sparks come together to form this rose, every little moment with you comes together to make my whole world complete. No matter the miles between Bengaluru and Ranchi, you will always be my favorite miracle, Saizzu. 🌹✨",
+    whatsappText:
+      "Mudassir!! 🌹✨ I just opened the 3D Particle Rose Surprise on our page and my heart is melting! Thank you for making me feel so special, I love you so much! ❤️",
   },
 };
 

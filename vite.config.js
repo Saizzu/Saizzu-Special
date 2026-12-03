@@ -3,18 +3,47 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import url from 'url';
 
-function urduApiPlugin() {
+function readJsonBody(req) {
+  return new Promise((resolve) => {
+    let raw = '';
+    req.on('data', (chunk) => {
+      raw += chunk;
+      if (raw.length > 1024 * 1024) raw = raw.slice(0, 1024 * 1024);
+    });
+    req.on('end', () => {
+      if (!raw) return resolve({});
+      try {
+        resolve(JSON.parse(raw));
+      } catch {
+        resolve({});
+      }
+    });
+    req.on('error', () => resolve({}));
+  });
+}
+
+function localApiPlugin() {
   return {
-    name: 'urdu-api-plugin',
+    name: 'local-api-plugin',
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        if (req.url && req.url.startsWith('/api/urdu-shayari')) {
+        const apiRoutes = {
+          '/api/urdu-shayari': './api/urdu-shayari.js',
+          '/api/sky-gallery': './api/sky-gallery.js',
+        };
+        const matchedRoute = Object.keys(apiRoutes).find(
+          (route) => req.url && (req.url === route || req.url.startsWith(`${route}?`))
+        );
+        if (matchedRoute) {
           try {
             const parsedUrl = url.parse(req.url, true);
             req.query = parsedUrl.query;
-            const handlerModule = await server.ssrLoadModule('./api/urdu-shayari.js');
+            if (req.method === 'POST' || req.method === 'DELETE' || req.method === 'PUT') {
+              req.body = await readJsonBody(req);
+            }
+            const handlerModule = await server.ssrLoadModule(apiRoutes[matchedRoute]);
             const handler = handlerModule.default || handlerModule;
-            
+
             res.status = (code) => {
               res.statusCode = code;
               return res;
@@ -41,7 +70,7 @@ function urduApiPlugin() {
 }
 
 export default defineConfig({
-  plugins: [react(), urduApiPlugin()],
+  plugins: [react(), localApiPlugin()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
