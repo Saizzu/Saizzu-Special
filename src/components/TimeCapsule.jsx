@@ -71,6 +71,43 @@ function shuffle(arr) {
   return a;
 }
 
+let ytIframeApiPromise = null;
+function loadYouTubeIframeAPI() {
+  if (typeof window === 'undefined') return Promise.reject(new Error('No window'));
+  if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+  if (ytIframeApiPromise) return ytIframeApiPromise;
+
+  ytIframeApiPromise = new Promise((resolve) => {
+    const prevReady = window.onYouTubeIframeAPIReady;
+    const finish = () => {
+      if (window.YT && window.YT.Player) {
+        resolve(window.YT);
+        return true;
+      }
+      return false;
+    };
+
+    window.onYouTubeIframeAPIReady = () => {
+      if (typeof prevReady === 'function') prevReady();
+      finish();
+    };
+
+    if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+      const script = document.createElement('script');
+      script.src = 'https://www.youtube.com/iframe_api';
+      script.async = true;
+      document.head.appendChild(script);
+    }
+
+    const poll = setInterval(() => {
+      if (finish()) clearInterval(poll);
+    }, 150);
+    setTimeout(() => clearInterval(poll), 12000);
+  });
+
+  return ytIframeApiPromise;
+}
+
 export default function TimeCapsule() {
   const [now, setNow] = useState(new Date());
   const [overrideKey, setOverrideKey] = useState(false);
@@ -114,81 +151,142 @@ export default function TimeCapsule() {
   const [hugProgress, setHugProgress] = useState(0);
   const [hugComplete, setHugComplete] = useState(false);
   const [isHugSongPlaying, setIsHugSongPlaying] = useState(false);
-  const [useAudioFallback, setUseAudioFallback] = useState(false);
   const hugAudioRef = useRef(null);
-  const youtubeIframeRef = useRef(null);
+  const ytHostRef = useRef(null);
+  const ytPlayerRef = useRef(null);
+  const ytReadyRef = useRef(false);
+  const mp3ReadyRef = useRef(false);
+  const mp3FailedRef = useRef(false);
+  const isHoldingRef = useRef(false);
+  const hugCompleteRef = useRef(false);
   const hugSong = DATA.timeCapsuleConfig?.hugSong;
+  const startSec = hugSong?.startTime ?? 30;
   const hugAnimFrameRef = useRef(null);
   const hugStartTimeRef = useRef(null);
   const HUG_DURATION = 3000; // 3 seconds
 
+  // Pre-initialize off-screen YouTube IFrame API player on mount (never display: none)
+  useEffect(() => {
+    if (!hugSong?.youtubeId) return undefined;
+    let destroyed = false;
+
+    loadYouTubeIframeAPI()
+      .then((YT) => {
+        if (destroyed || !ytHostRef.current || ytPlayerRef.current) return;
+        const playerVars = {
+          autoplay: 0,
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          modestbranding: 1,
+          playsinline: 1,
+          rel: 0,
+          start: startSec,
+        };
+        if (window.location?.protocol?.startsWith('http')) {
+          playerVars.origin = window.location.origin;
+        }
+
+        ytPlayerRef.current = new YT.Player(ytHostRef.current, {
+          width: '200',
+          height: '200',
+          videoId: hugSong.youtubeId,
+          playerVars,
+          events: {
+            onReady: (event) => {
+              ytReadyRef.current = true;
+              try {
+                const iframe = event.target.getIframe?.();
+                if (iframe) {
+                  iframe.setAttribute('allow', 'autoplay; encrypted-media');
+                  iframe.setAttribute('tabindex', '-1');
+                  iframe.setAttribute('aria-hidden', 'true');
+                }
+                event.target.mute();
+                event.target.setVolume(90);
+              } catch {}
+            },
+            onStateChange: (event) => {
+              if (event.data === YT.PlayerState.ENDED && hugCompleteRef.current) {
+                setIsHugSongPlaying(false);
+              }
+            },
+          },
+        });
+      })
+      .catch(() => {});
+
+    return () => {
+      destroyed = true;
+      if (ytPlayerRef.current) {
+        try {
+          ytPlayerRef.current.destroy();
+        } catch {}
+        ytPlayerRef.current = null;
+        ytReadyRef.current = false;
+      }
+    };
+  }, [hugSong?.youtubeId, startSec]);
+
   const startHug = useCallback(() => {
-    if (hugComplete) return;
+    if (hugCompleteRef.current || isHoldingRef.current) return;
+    isHoldingRef.current = true;
     hugStartTimeRef.current = Date.now();
 
-    // ── Pre-Warm & Pre-Buffer (t = 0s) ──
-    // 1. Pre-warm HTML5 audio silently
-    if (hugAudioRef.current) {
-      hugAudioRef.current.currentTime = hugSong?.startTime || 30;
-      hugAudioRef.current.muted = true;
-      hugAudioRef.current.play().catch(() => {
-        // Fallback to YouTube
-      });
+    // ── Synchronous Gesture Unlock at t = 0s (iOS Safari / Android Chrome / Desktop) ──
+    const canUseMp3 = Boolean(hugAudioRef.current && hugSong?.mp3Url && !mp3FailedRef.current);
+    if (canUseMp3 && hugAudioRef.current) {
+      try {
+        hugAudioRef.current.muted = true;
+        hugAudioRef.current.currentTime = startSec;
+        hugAudioRef.current.play().catch(() => {});
+      } catch {}
     }
 
-    // 2. Pre-warm hidden YouTube player silently
-    if (youtubeIframeRef.current && youtubeIframeRef.current.contentWindow) {
+    // Pre-warm off-screen YouTube player synchronously inside touch/pointer gesture
+    if ((!canUseMp3 || !mp3ReadyRef.current) && ytPlayerRef.current) {
       try {
-        youtubeIframeRef.current.contentWindow.postMessage(
-          JSON.stringify({ event: 'command', func: 'seekTo', args: [hugSong?.startTime || 30, true] }),
-          '*'
-        );
-        youtubeIframeRef.current.contentWindow.postMessage(
-          JSON.stringify({ event: 'command', func: 'mute', args: '' }),
-          '*'
-        );
-        youtubeIframeRef.current.contentWindow.postMessage(
-          JSON.stringify({ event: 'command', func: 'playVideo', args: '' }),
-          '*'
-        );
-      } catch (err) {}
+        ytPlayerRef.current.mute?.();
+        ytPlayerRef.current.seekTo?.(startSec, true);
+        ytPlayerRef.current.playVideo?.();
+      } catch {}
     }
 
     const updateProgress = () => {
-      if (!hugStartTimeRef.current) return;
+      if (!hugStartTimeRef.current || !isHoldingRef.current) return;
       const elapsed = Date.now() - hugStartTimeRef.current;
       const pct = Math.min(100, (elapsed / HUG_DURATION) * 100);
       setHugProgress(pct);
 
       if (pct >= 100) {
         hugStartTimeRef.current = null;
+        isHoldingRef.current = false;
+        hugCompleteRef.current = true;
         setHugComplete(true);
         setIsHugSongPlaying(true);
 
-        // ── Instant Unmute & Play at t = 3.0s (0ms delay) ──
-        if (hugAudioRef.current) {
-          hugAudioRef.current.muted = false;
-          hugAudioRef.current.volume = 0.9;
-          hugAudioRef.current.play().catch(() => {
-            setUseAudioFallback(true);
-          });
-        }
-
-        if (youtubeIframeRef.current && youtubeIframeRef.current.contentWindow) {
+        // ── Instant Unmute & Ensure Playback at t = 3.0s ──
+        const useLocalMp3 = Boolean(hugAudioRef.current && mp3ReadyRef.current && !mp3FailedRef.current);
+        if (useLocalMp3 && hugAudioRef.current) {
           try {
-            youtubeIframeRef.current.contentWindow.postMessage(
-              JSON.stringify({ event: 'command', func: 'unMute', args: '' }),
-              '*'
-            );
-            youtubeIframeRef.current.contentWindow.postMessage(
-              JSON.stringify({ event: 'command', func: 'setVolume', args: [90] }),
-              '*'
-            );
-            youtubeIframeRef.current.contentWindow.postMessage(
-              JSON.stringify({ event: 'command', func: 'playVideo', args: '' }),
-              '*'
-            );
-          } catch (err) {}
+            hugAudioRef.current.muted = false;
+            hugAudioRef.current.volume = 0.9;
+            if (hugAudioRef.current.paused) {
+              hugAudioRef.current.play().catch(() => {});
+            }
+          } catch {}
+          // Pause YouTube if local MP3 is active so they don't overlap
+          try {
+            ytPlayerRef.current?.pauseVideo?.();
+          } catch {}
+        } else if (ytPlayerRef.current) {
+          try {
+            ytPlayerRef.current.unMute?.();
+            ytPlayerRef.current.setVolume?.(90);
+            if (ytPlayerRef.current.getPlayerState?.() !== 1) {
+              ytPlayerRef.current.playVideo?.();
+            }
+          } catch {}
         }
 
         confetti({
@@ -203,83 +301,78 @@ export default function TimeCapsule() {
     };
 
     hugAnimFrameRef.current = requestAnimationFrame(updateProgress);
-  }, [hugComplete, hugSong]);
+  }, [hugSong?.mp3Url, startSec]);
 
   // ── Toggle Hug Audio (Play / Pause via photo tap) ────────────
   const toggleHugAudio = useCallback(() => {
     setIsHugSongPlaying((prev) => {
       const nextState = !prev;
-      // HTML5 audio playback control
-      if (hugAudioRef.current) {
-        if (nextState) {
-          hugAudioRef.current.muted = false;
-          hugAudioRef.current.play().catch(() => setUseAudioFallback(true));
-        } else {
-          hugAudioRef.current.pause();
-        }
-      }
-      // YouTube Iframe API control via postMessage
-      if (youtubeIframeRef.current && youtubeIframeRef.current.contentWindow) {
-        const cmd = nextState ? 'playVideo' : 'pauseVideo';
+      const useLocalMp3 = Boolean(hugAudioRef.current && mp3ReadyRef.current && !mp3FailedRef.current);
+
+      if (useLocalMp3 && hugAudioRef.current) {
         try {
           if (nextState) {
-            youtubeIframeRef.current.contentWindow.postMessage(
-              JSON.stringify({ event: 'command', func: 'unMute', args: '' }),
-              '*'
-            );
+            hugAudioRef.current.muted = false;
+            hugAudioRef.current.volume = 0.9;
+            hugAudioRef.current.play().catch(() => {});
+          } else {
+            hugAudioRef.current.pause();
           }
-          youtubeIframeRef.current.contentWindow.postMessage(
-            JSON.stringify({ event: 'command', func: cmd, args: '' }),
-            '*'
-          );
-        } catch (err) {}
+        } catch {}
+      } else if (ytPlayerRef.current) {
+        try {
+          if (nextState) {
+            ytPlayerRef.current.unMute?.();
+            ytPlayerRef.current.setVolume?.(90);
+            ytPlayerRef.current.playVideo?.();
+          } else {
+            ytPlayerRef.current.pauseVideo?.();
+          }
+        } catch {}
       }
+
       return nextState;
     });
   }, []);
 
   const cancelHug = useCallback(() => {
+    isHoldingRef.current = false;
     if (hugAnimFrameRef.current) {
       cancelAnimationFrame(hugAnimFrameRef.current);
       hugAnimFrameRef.current = null;
     }
     hugStartTimeRef.current = null;
-    if (!hugComplete) {
+    if (!hugCompleteRef.current) {
       setHugProgress(0);
-      // Cancelled before 3s -> stop pre-warmed audio and reset seek to 30
+      // Cancelled before 3s -> pause & reset to startTime (30s)
       if (hugAudioRef.current) {
-        hugAudioRef.current.pause();
-        hugAudioRef.current.currentTime = hugSong?.startTime || 30;
-        hugAudioRef.current.muted = false;
-      }
-      if (youtubeIframeRef.current && youtubeIframeRef.current.contentWindow) {
         try {
-          youtubeIframeRef.current.contentWindow.postMessage(
-            JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }),
-            '*'
-          );
-          youtubeIframeRef.current.contentWindow.postMessage(
-            JSON.stringify({ event: 'command', func: 'seekTo', args: [hugSong?.startTime || 30, true] }),
-            '*'
-          );
-        } catch (err) {}
+          hugAudioRef.current.pause();
+          hugAudioRef.current.currentTime = startSec;
+          hugAudioRef.current.muted = true;
+        } catch {}
+      }
+      if (ytPlayerRef.current) {
+        try {
+          ytPlayerRef.current.pauseVideo?.();
+          ytPlayerRef.current.seekTo?.(startSec, true);
+        } catch {}
       }
     }
-  }, [hugComplete, hugSong]);
+  }, [startSec]);
 
   useEffect(() => {
     return () => {
       if (hugAnimFrameRef.current) cancelAnimationFrame(hugAnimFrameRef.current);
       if (hugAudioRef.current) {
-        hugAudioRef.current.pause();
-      }
-      if (youtubeIframeRef.current && youtubeIframeRef.current.contentWindow) {
         try {
-          youtubeIframeRef.current.contentWindow.postMessage(
-            JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }),
-            '*'
-          );
-        } catch (e) {}
+          hugAudioRef.current.pause();
+        } catch {}
+      }
+      if (ytPlayerRef.current) {
+        try {
+          ytPlayerRef.current.pauseVideo?.();
+        } catch {}
       }
     };
   }, []);
@@ -836,29 +929,32 @@ export default function TimeCapsule() {
 
         {/* ── 3. 3-Second Virtual Hug with Photo Reveal ── */}
         <div className="w-full max-w-xl mb-10">
-          {/* Permanently Mounted Hidden Audio & YouTube Embed for Instant Zero-Delay Playback */}
+          {/* Permanently Mounted Off-Screen Audio & YouTube Player (Never display: none) */}
           {hugSong?.mp3Url && (
             <audio
               ref={hugAudioRef}
               src={hugSong.mp3Url}
+              playsInline
               preload="auto"
-              onError={() => setUseAudioFallback(true)}
+              onCanPlay={() => {
+                mp3ReadyRef.current = true;
+                mp3FailedRef.current = false;
+              }}
+              onError={() => {
+                mp3FailedRef.current = true;
+                mp3ReadyRef.current = false;
+              }}
+              onEnded={() => setIsHugSongPlaying(false)}
             />
           )}
 
           {hugSong?.youtubeId && (
-            <iframe
-              ref={youtubeIframeRef}
-              width="0"
-              height="0"
-              src={`https://www.youtube.com/embed/${hugSong.youtubeId}?enablejsapi=1&start=${hugSong.startTime || 30}&controls=0`}
-              title="Background Hug Audio"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              className="hidden w-0 h-0 pointer-events-none opacity-0 absolute"
-              style={{ position: 'absolute', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' }}
-              tabIndex="-1"
+            <div
+              className="fixed -left-[9999px] -top-[9999px] w-[200px] h-[200px] opacity-0 pointer-events-none overflow-hidden"
               aria-hidden="true"
-            />
+            >
+              <div ref={ytHostRef} />
+            </div>
           )}
 
           <div className="flex items-center justify-between mb-3 px-1">
@@ -914,14 +1010,19 @@ export default function TimeCapsule() {
                   {/* Interactive Hold Button */}
                   <button
                     type="button"
-                    onMouseDown={startHug}
-                    onMouseUp={cancelHug}
-                    onMouseLeave={cancelHug}
+                    onPointerDown={(e) => {
+                      e.currentTarget.setPointerCapture?.(e.pointerId);
+                      startHug();
+                    }}
+                    onPointerUp={cancelHug}
+                    onPointerCancel={cancelHug}
                     onTouchStart={startHug}
                     onTouchEnd={cancelHug}
                     onTouchCancel={cancelHug}
+                    onContextMenu={(e) => e.preventDefault()}
+                    style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none' }}
                     aria-label="Press and hold for 3 seconds to receive a virtual hug"
-                    className={`absolute inset-0 w-full h-full rounded-full flex flex-col items-center justify-center select-none transition-transform duration-200 ${
+                    className={`absolute inset-0 w-full h-full rounded-full flex flex-col items-center justify-center touch-none select-none transition-transform duration-200 ${
                       hugProgress > 0 ? 'scale-110 shadow-lg shadow-rose-500/50' : 'hover:scale-105'
                     }`}
                   >
@@ -1025,25 +1126,23 @@ export default function TimeCapsule() {
                 <button
                   type="button"
                   onClick={() => {
+                    hugCompleteRef.current = false;
+                    isHoldingRef.current = false;
                     setHugComplete(false);
                     setHugProgress(0);
                     setIsHugSongPlaying(false);
                     if (hugAudioRef.current) {
-                      hugAudioRef.current.pause();
-                      hugAudioRef.current.currentTime = hugSong?.startTime || 30;
-                      hugAudioRef.current.muted = true;
-                    }
-                    if (youtubeIframeRef.current && youtubeIframeRef.current.contentWindow) {
                       try {
-                        youtubeIframeRef.current.contentWindow.postMessage(
-                          JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }),
-                          '*'
-                        );
-                        youtubeIframeRef.current.contentWindow.postMessage(
-                          JSON.stringify({ event: 'command', func: 'seekTo', args: [hugSong?.startTime || 30, true] }),
-                          '*'
-                        );
-                      } catch (e) {}
+                        hugAudioRef.current.pause();
+                        hugAudioRef.current.currentTime = startSec;
+                        hugAudioRef.current.muted = true;
+                      } catch {}
+                    }
+                    if (ytPlayerRef.current) {
+                      try {
+                        ytPlayerRef.current.pauseVideo?.();
+                        ytPlayerRef.current.seekTo?.(startSec, true);
+                      } catch {}
                     }
                   }}
                   className="px-5 py-2.5 rounded-full bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 active:scale-95 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-rose-500/25 border border-rose-300/40 transition-all inline-flex items-center gap-2 group"
